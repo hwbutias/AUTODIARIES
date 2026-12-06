@@ -26,35 +26,46 @@ The official AutoDiaries website: a digital showroom and lead-generation platfor
 
 ## Tech stack
 
-- Node.js 22.13+ with Express 5 and server-rendered EJS templates. Pages load fast and work without JavaScript.
-- SQLite through Node's built-in `node:sqlite`. The database is a single file in `DATA_DIR`.
-- sharp for image optimisation and nodemailer for email.
+- Node.js 22 with Express 5 and server-rendered EJS templates. Pages load fast and work without JavaScript.
+- The database is **libSQL (SQLite)**. Locally it's a file in `DATA_DIR`; on Vercel it's a hosted [Turso](https://turso.tech) database.
+- Photos are resized to WebP with sharp and stored on local disk, or in **Vercel Blob** in production. The admin shrinks photos in the browser and uploads them one at a time, so no request goes over Vercel's 4.5 MB limit.
+- Email is sent with nodemailer over SMTP.
 - The Manrope font is self-hosted (SIL Open Font License).
 
 ## Running locally
 
 ```bash
 npm install
-cp .env.example .env     # then edit values
+cp .env.example .env     # optional locally
 npm run dev              # http://localhost:3000, admin at /admin
 npm test                 # end-to-end test suite
 ```
 
-If `.env` is missing, the server seeds demo vehicles and creates the admin login `admin@autodiaries.local` / `admin12345`. **Change this before launch.**
+Locally, without a `.env`, the server seeds demo vehicles and creates the admin login `admin@autodiaries.local` / `admin12345`.
 
-## Deploying to production
+## Deploying to Vercel
 
-1. Use any host that runs Node 22.13+ and keeps a persistent disk, such as a VPS, Render, Railway or Fly.io. Put it behind HTTPS (SSL). Most platforms provide this; on a VPS use Caddy or nginx with Let's Encrypt.
-2. Set the environment variables from `.env.example`. In particular:
-   - `NODE_ENV=production`
-   - `SESSION_SECRET` (a long random string)
-   - `SITE_URL`
-   - `ADMIN_EMAIL` and `ADMIN_PASSWORD`
-   - the `SMTP_*` settings. For Gmail, use an App Password with `smtp.gmail.com`.
-   - `SEED_DEMO=0`, so you launch with an empty inventory.
-3. Point `DATA_DIR` at the persistent disk and **back it up regularly**. It holds the database and all uploaded photos.
-4. `npm ci --omit=dev && npm start`
-5. Optional: set `GA_MEASUREMENT_ID` to add Google Analytics alongside the built-in analytics.
+Vercel runs the site as serverless functions, which have no permanent disk. So the database lives in Turso and photos live in Vercel Blob. Both are added from the Vercel dashboard.
+
+1. **Import the project.** At [vercel.com/new](https://vercel.com/new), import the GitHub repository `hwbutias/AUTODIARIES`. Leave the framework preset as **Other**; `vercel.json` already configures everything. The first deployment will show an error page until steps 2–4 are done. That's expected.
+2. **Add the database.** In the project, open **Storage → Create Database → Turso** (Marketplace), create a database and connect it to the project. This adds `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. If you create the database on turso.tech instead, add those two variables yourself.
+3. **Add photo storage.** Open **Storage → Create → Blob**, create a store and connect it to the project. This adds `BLOB_READ_WRITE_TOKEN`.
+4. **Add environment variables** under **Settings → Environment Variables**:
+   - `SESSION_SECRET` (required): a long random string, for example from `openssl rand -hex 32`.
+   - `ADMIN_EMAIL` and `ADMIN_PASSWORD` (required): the first admin login. The password needs at least 10 characters.
+   - `NOTIFY_EMAIL` plus the `SMTP_*` settings, for enquiry emails. For Gmail, use a Google App Password.
+   - `SEED_DEMO=1` (optional): only if you want the sample cars on the live site for a demo.
+5. **Redeploy.** Go to **Deployments → ⋯ → Redeploy**. Tables and the admin account are created on the first request.
+6. **Custom domain (optional).** Add it under **Settings → Domains** and set `SITE_URL` to it, for example `https://www.autodiaries.com.gh`.
+
+From then on, every push to the production branch deploys automatically. Turso and Vercel Blob keep their own backups and redundancy.
+
+### Other hosts
+
+Any host with Node 22 and a persistent disk also works without Turso or Blob, for example a VPS, Render, Railway or Fly.io:
+1. Set `NODE_ENV=production`, `SESSION_SECRET`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`, and point `DATA_DIR` at the persistent disk.
+2. Run `npm ci --omit=dev && npm start` behind HTTPS.
+3. Back up `DATA_DIR`.
 
 ## Project layout
 
@@ -63,7 +74,9 @@ server.js            entry point
 src/app.js           Express setup, security headers, sessions
 src/routes/public.js public pages and forms
 src/routes/admin.js  admin dashboard
-src/db.js            SQLite schema
+src/db.js            schema + libSQL client (SQLite file or Turso)
+api/index.js         Vercel serverless entry
+vercel.json          Vercel routing & function config
 src/vehicles.js      inventory queries and search
 src/enquiries.js     form validation and email notifications
 src/analytics.js     visitor and conversion tracking

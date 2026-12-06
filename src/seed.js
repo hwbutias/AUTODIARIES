@@ -4,9 +4,12 @@ const db = require('./db');
 const config = require('./config');
 const vehicles = require('./vehicles');
 
-function ensureAdmin() {
-  if (db.get('SELECT 1 FROM users LIMIT 1')) return;
-  db.run('INSERT INTO users (email, name, password_hash) VALUES (?, ?, ?)', config.adminEmail, 'Administrator', bcrypt.hashSync(config.adminPassword, 12));
+async function ensureAdmin() {
+  if (await db.get('SELECT 1 FROM users LIMIT 1')) return;
+  if (!config.adminEmail || config.adminPassword.length < 10) {
+    throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD (10+ characters) to create the first administrator.');
+  }
+  await db.run('INSERT OR IGNORE INTO users (email, name, password_hash) VALUES (?, ?, ?)', config.adminEmail, 'Administrator', bcrypt.hashSync(config.adminPassword, 12));
   console.log(`[setup] Created admin account ${config.adminEmail}. Change the password after first login.`);
 }
 
@@ -37,18 +40,25 @@ const TESTIMONIALS = [
   { name: 'Daniel M.', role: 'Business executive, Accra', quote: 'Professional service and honest advice. I will definitely buy my next vehicle through AutoDiaries.' },
 ];
 
-function seedDemo() {
-  if (!config.seedDemo || db.get('SELECT 1 FROM vehicles LIMIT 1')) return;
-  db.tx(() => {
+async function seedDemo() {
+  if (!config.seedDemo || await db.get('SELECT 1 FROM vehicles LIMIT 1')) return;
+  await db.tx(async (q) => {
     for (const v of DEMO) {
       const { data } = vehicles.fromForm({ transmission: 'Automatic', status: 'available', published: 1, ...v });
-      vehicles.create(data);
+      await vehicles.create(data, q);
     }
-    if (!db.get('SELECT 1 FROM testimonials LIMIT 1')) {
-      TESTIMONIALS.forEach((t, i) => db.run('INSERT INTO testimonials (name, role, quote, position) VALUES (?, ?, ?, ?)', t.name, t.role, t.quote, i));
+    if (!await q.get('SELECT 1 FROM testimonials LIMIT 1')) {
+      for (const [i, t] of TESTIMONIALS.entries()) await q.run('INSERT INTO testimonials (name, role, quote, position) VALUES (?, ?, ?, ?)', t.name, t.role, t.quote, i);
     }
   });
   console.log('[setup] Seeded demo vehicles and testimonials (set SEED_DEMO=0 to disable).');
 }
 
-module.exports = { ensureAdmin, seedDemo };
+/** Create tables, the first admin and (optionally) demo data. Runs once per process. */
+let initPromise = null;
+function init() {
+  if (!initPromise) initPromise = (async () => { await db.ready(); await ensureAdmin(); await seedDemo(); })().catch((e) => { initPromise = null; throw e; });
+  return initPromise;
+}
+
+module.exports = { ensureAdmin, seedDemo, init };

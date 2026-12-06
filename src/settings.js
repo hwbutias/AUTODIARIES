@@ -23,21 +23,27 @@ const DEFAULTS = {
   stat_3_value: 'End-to-end', stat_3_label: 'Shipping & clearing',
 };
 
+// Short cache: on serverless hosts several instances run at once, so changes made
+// in the admin reach every instance within a few seconds.
 let cache = null;
+let cachedAt = 0;
+const TTL = 10 * 1000;
 
-function all() {
-  if (!cache) {
-    cache = { ...DEFAULTS };
-    for (const r of db.all('SELECT key, value FROM settings')) cache[r.key] = r.value;
+async function all() {
+  if (!cache || Date.now() - cachedAt > TTL) {
+    const next = { ...DEFAULTS };
+    for (const r of await db.all('SELECT key, value FROM settings')) next[r.key] = r.value;
+    cache = next;
+    cachedAt = Date.now();
   }
   return cache;
 }
 
-function set(values) {
-  db.tx(() => {
+async function set(values) {
+  await db.tx(async (q) => {
     for (const [k, v] of Object.entries(values)) {
       if (!(k in DEFAULTS)) continue;
-      db.run('INSERT INTO settings(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', k, String(v ?? '').trim());
+      await q.run('INSERT INTO settings(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', k, String(v ?? '').trim());
     }
   });
   cache = null;

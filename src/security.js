@@ -1,5 +1,6 @@
 'use strict';
 const crypto = require('crypto');
+const config = require('./config');
 
 /** Per-session CSRF token, checked on every non-GET request (multipart handled after parsing). */
 function csrf(req, res, next) {
@@ -30,7 +31,7 @@ function visitor(req, res, next) {
   let id = m ? m[1] : null;
   if (!id) {
     id = crypto.randomBytes(16).toString('hex');
-    res.append('Set-Cookie', `ad_vid=${id}; Path=/; Max-Age=${60 * 60 * 24 * 365}; SameSite=Lax; HttpOnly`);
+    res.append('Set-Cookie', `ad_vid=${id}; Path=/; Max-Age=${60 * 60 * 24 * 365}; SameSite=Lax; HttpOnly${config.isProd ? '; Secure' : ''}`);
   }
   req.visitorId = id;
   next();

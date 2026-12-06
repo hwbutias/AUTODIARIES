@@ -1,15 +1,13 @@
 'use strict';
+// Database access via libSQL: a local SQLite file in development, Turso (hosted SQLite) in production.
 const fs = require('fs');
-const { DatabaseSync } = require('node:sqlite');
+const { createClient } = require('@libsql/client');
 const config = require('./config');
 
-fs.mkdirSync(config.dataDir, { recursive: true });
-fs.mkdirSync(config.uploadDir, { recursive: true });
+if (config.dbUrl.startsWith('file:')) fs.mkdirSync(config.dataDir, { recursive: true });
+const client = createClient({ url: config.dbUrl, authToken: config.dbAuthToken || undefined, intMode: 'number' });
 
-const db = new DatabaseSync(config.dbFile);
-db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
-
-db.exec(`
+const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY,
   email TEXT NOT NULL UNIQUE COLLATE NOCASE,
@@ -129,25 +127,47 @@ CREATE TABLE IF NOT EXISTS events (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_events_type ON events(type, created_at);
-`);
+`;
 
-/** Run fn inside a transaction. */
-function tx(fn) {
-  db.exec('BEGIN');
+const plain = (rs) => rs.rows.map((r) => Object.fromEntries(rs.columns.map((c) => [c, r[c]])));
+
+/** Query helpers bound to an executor (the client or a transaction). */
+function helpers(ex) {
+  return {
+    all: async (sql, ...args) => plain(await ex.execute({ sql, args })),
+    get: async (sql, ...args) => plain(await ex.execute({ sql, args }))[0],
+    run: async (sql, ...args) => {
+      const r = await ex.execute({ sql, args });
+      return { changes: r.rowsAffected, lastInsertRowid: r.lastInsertRowid == null ? null : Number(r.lastInsertRowid) };
+    },
+  };
+}
+
+let readyPromise = null;
+/** Create tables once per process (safe to call repeatedly). */
+function ready() {
+  if (!readyPromise) {
+    readyPromise = (async () => {
+      if (config.dbUrl.startsWith('file:')) await client.executeMultiple('PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;');
+      await client.executeMultiple(SCHEMA);
+    })().catch((e) => { readyPromise = null; throw e; });
+  }
+  return readyPromise;
+}
+
+/** Run fn(q) inside a write transaction; q has the same get/all/run helpers. */
+async function tx(fn) {
+  const t = await client.transaction('write');
   try {
-    const r = fn();
-    db.exec('COMMIT');
+    const r = await fn(helpers(t));
+    await t.commit();
     return r;
   } catch (e) {
-    db.exec('ROLLBACK');
+    await t.rollback().catch(() => {});
     throw e;
+  } finally {
+    t.close();
   }
 }
 
-const q = {
-  get: (sql, ...p) => db.prepare(sql).get(...p),
-  all: (sql, ...p) => db.prepare(sql).all(...p),
-  run: (sql, ...p) => db.prepare(sql).run(...p),
-};
-
-module.exports = { db, tx, ...q };
+module.exports = { client, ready, tx, ...helpers(client) };

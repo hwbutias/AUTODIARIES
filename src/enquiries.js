@@ -32,17 +32,18 @@ function validate(type, b) {
   return { data, errors: e };
 }
 
-function create(data, vehicle = null) {
-  const r = db.run(`INSERT INTO enquiries (type, vehicle_id, vehicle_label, name, phone, email, subject, message, pref_make, pref_model, year_range, budget)
+async function create(data, vehicle = null) {
+  const r = await db.run(`INSERT INTO enquiries (type, vehicle_id, vehicle_label, name, phone, email, subject, message, pref_make, pref_model, year_range, budget)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
     data.type, vehicle ? vehicle.id : null, vehicle ? vehicle.title : '', data.name, data.phone, data.email,
     data.subject, data.message, data.pref_make, data.pref_model, data.year_range, data.budget);
   const id = Number(r.lastInsertRowid);
-  notify(id, data, vehicle); // fire and forget
+  // Awaited: on serverless hosts work after the response may be cut off.
+  await notify(id, data, vehicle);
   return id;
 }
 
-function notify(id, d, vehicle) {
+async function notify(id, d, vehicle) {
   const label = OPTIONS.enquiryTypes[d.type];
   const lines = [
     `New ${label.toLowerCase()} from the AutoDiaries website.`, '',
@@ -55,7 +56,7 @@ function notify(id, d, vehicle) {
   if (d.subject) lines.push(`Subject: ${d.subject}`);
   if (d.message) lines.push('', d.message);
   lines.push('', `Manage it here: ${config.siteUrl}/admin/enquiries/${id}`);
-  mail.send({
+  await mail.send({
     to: config.notifyEmail,
     subject: `[AutoDiaries] ${label}: ${d.name}${vehicle ? ' – ' + vehicle.title : d.pref_make ? ' – ' + d.pref_make + ' ' + d.pref_model : ''}`,
     text: lines.join('\n'),

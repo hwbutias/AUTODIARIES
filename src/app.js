@@ -8,6 +8,8 @@ const config = require('./config');
 const settings = require('./settings');
 const util = require('./util');
 const { csrf, visitor } = require('./security');
+const seed = require('./seed');
+const images = require('./images');
 
 const app = express();
 app.set('view engine', 'ejs');
@@ -22,8 +24,10 @@ app.use(helmet({
       defaultSrc: ["'self'"],
       scriptSrc: ["'self'", ...ga],
       styleSrc: ["'self'"],
+      // style="" attributes only (chart bar heights); inline <style> and scripts stay blocked
+      styleSrcAttr: ["'unsafe-inline'"],
       fontSrc: ["'self'"],
-      imgSrc: ["'self'", 'data:', ...ga],
+      imgSrc: ["'self'", 'data:', 'blob:', 'https://*.public.blob.vercel-storage.com', ...ga],
       connectSrc: ["'self'", ...ga],
       frameSrc: ['https://www.google.com', 'https://maps.google.com'],
       formAction: ["'self'"],
@@ -37,7 +41,7 @@ app.use(compression());
 const pub = path.join(__dirname, '..', 'public');
 app.use(express.static(pub, { maxAge: config.isProd ? '7d' : 0 }));
 // Uploaded photos have unique, never-reused names, so they can be cached forever.
-app.use('/uploads', express.static(config.uploadDir, { maxAge: '365d', immutable: true }));
+if (!config.isVercel) app.use('/uploads', express.static(config.uploadDir, { maxAge: '365d', immutable: true }));
 
 app.use(express.urlencoded({ extended: false, limit: '200kb' }));
 app.use(cookieSession({
@@ -51,14 +55,17 @@ app.use(cookieSession({
 app.use(csrf);
 app.use(visitor);
 
-app.use((req, res, next) => {
-  const s = settings.all();
+// Make sure tables (and the first admin account) exist before handling requests.
+app.use(async (req, res, next) => { await seed.init(); next(); });
+
+app.use(async (req, res, next) => {
+  const s = await settings.all();
   Object.assign(res.locals, util, {
     s, config: { siteUrl: config.siteUrl, gaId: config.gaId },
     path: req.path, title: null, description: null, noindex: false, ogImage: null,
     canonical: config.siteUrl + req.path,
     telHref: 'tel:' + s.phone.replace(/[^+0-9]/g, ''),
-    imgUrl: require('./images').url,
+    imgUrl: images.url,
     adminLoggedIn: Boolean(req.session.userId),
   });
   next();
