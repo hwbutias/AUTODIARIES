@@ -151,6 +151,7 @@ function ready() {
       if (config.dbUrl.startsWith('file:')) await client.executeMultiple('PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;');
       await client.executeMultiple(SCHEMA);
     })().catch((e) => { readyPromise = null; throw e; });
+  // (callers retry on SQLITE_BUSY)
   }
   return readyPromise;
 }

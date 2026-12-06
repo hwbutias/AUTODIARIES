@@ -9,8 +9,8 @@ async function ensureAdmin() {
   if (!config.adminEmail || config.adminPassword.length < 10) {
     throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD (10+ characters) to create the first administrator.');
   }
-  await db.run('INSERT OR IGNORE INTO users (email, name, password_hash) VALUES (?, ?, ?)', config.adminEmail, 'Administrator', bcrypt.hashSync(config.adminPassword, 12));
-  console.log(`[setup] Created admin account ${config.adminEmail}. Change the password after first login.`);
+  const r = await db.run('INSERT OR IGNORE INTO users (email, name, password_hash) VALUES (?, ?, ?)', config.adminEmail, 'Administrator', bcrypt.hashSync(config.adminPassword, 12));
+  if (r.changes) console.log(`[setup] Created admin account ${config.adminEmail}. Change the password after first login.`);
 }
 
 const DEMO = [
@@ -42,7 +42,10 @@ const TESTIMONIALS = [
 
 async function seedDemo() {
   if (!config.seedDemo || await db.get('SELECT 1 FROM vehicles LIMIT 1')) return;
-  await db.tx(async (q) => {
+  // Several serverless instances can start at once: re-check inside the write transaction,
+  // which SQLite/Turso serialises, so only one of them inserts the demo data.
+  const seeded = await db.tx(async (q) => {
+    if (await q.get('SELECT 1 FROM vehicles LIMIT 1')) return false;
     for (const v of DEMO) {
       const { data } = vehicles.fromForm({ transmission: 'Automatic', status: 'available', published: 1, ...v });
       await vehicles.create(data, q);
@@ -50,14 +53,25 @@ async function seedDemo() {
     if (!await q.get('SELECT 1 FROM testimonials LIMIT 1')) {
       for (const [i, t] of TESTIMONIALS.entries()) await q.run('INSERT INTO testimonials (name, role, quote, position) VALUES (?, ?, ?, ?)', t.name, t.role, t.quote, i);
     }
+    return true;
   });
-  console.log('[setup] Seeded demo vehicles and testimonials (set SEED_DEMO=0 to disable).');
+  if (seeded) console.log('[setup] Seeded demo vehicles and testimonials (set SEED_DEMO=0 to disable).');
 }
 
 /** Create tables, the first admin and (optionally) demo data. Runs once per process. */
 let initPromise = null;
 function init() {
-  if (!initPromise) initPromise = (async () => { await db.ready(); await ensureAdmin(); await seedDemo(); })().catch((e) => { initPromise = null; throw e; });
+  if (!initPromise) {
+    initPromise = (async () => {
+      // Retry briefly if another instance holds the write lock while it sets things up.
+      for (let attempt = 1; ; attempt++) {
+        try { await db.ready(); await ensureAdmin(); await seedDemo(); return; } catch (e) {
+          if (attempt >= 6 || !/BUSY|locked/i.test(String(e.code || e.message))) throw e;
+          await new Promise((r) => setTimeout(r, 250 * attempt));
+        }
+      }
+    })().catch((e) => { initPromise = null; throw e; });
+  }
   return initPromise;
 }
 
