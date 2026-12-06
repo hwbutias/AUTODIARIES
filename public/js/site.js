@@ -67,7 +67,7 @@
         tabs.forEach(function (t) {
           var on = t === tab;
           t.setAttribute('aria-selected', String(on));
-          document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+          list.parentNode.querySelector('#' + t.getAttribute('aria-controls')).hidden = !on;
         });
       });
     });
