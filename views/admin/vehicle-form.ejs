@@ -1,0 +1,85 @@
+<%- include('partials/head', { actions: v.id && v.published ? `<a class="btn" href="/inventory/${v.slug}" target="_blank" rel="noopener">View on website ↗</a>` : '' }) %>
+<% if (errors.length) { %><div class="flash flash-warn" role="alert"><% errors.forEach(e => { %><div><%= e %></div><% }) %></div><% } %>
+<% const sel = (name, list, val) => list.map(o => `<option ${String(val) === o ? 'selected' : ''}>${o}</option>`).join(''); %>
+<form method="post" action="<%= v.id ? '/admin/vehicles/' + v.id : '/admin/vehicles' %>" enctype="multipart/form-data" class="vform">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="vform-main">
+    <div class="card">
+      <h2>Vehicle details</h2>
+      <div class="fgrid">
+        <label class="f"><span>Make *</span><input name="make" value="<%= v.make || '' %>" required list="makes" placeholder="Toyota"></label>
+        <label class="f"><span>Model *</span><input name="model" value="<%= v.model || '' %>" required placeholder="Land Cruiser"></label>
+        <label class="f"><span>Trim / version</span><input name="trim" value="<%= v.trim || '' %>" placeholder="VXR"></label>
+        <label class="f"><span>Year *</span><input name="year" type="number" min="1950" max="2100" value="<%= v.year || '' %>" required></label>
+        <label class="f"><span>Asking price (GH₵)</span><input name="price" inputmode="numeric" value="<%= int(v.price) ? num(int(v.price)) : '' %>" placeholder="Leave blank for “Price on request”"></label>
+        <label class="f"><span>Mileage</span><span class="joined"><input name="mileage" inputmode="numeric" value="<%= int(v.mileage) != null ? num(int(v.mileage)) : '' %>"><select name="mileage_unit" aria-label="Mileage unit"><option value="km" <%= v.mileage_unit !== 'mi' ? 'selected' : '' %>>km</option><option value="mi" <%= v.mileage_unit === 'mi' ? 'selected' : '' %>>miles</option></select></span></label>
+        <label class="f"><span>Condition</span><select name="condition"><%- sel('condition', OPTIONS.conditions, v.condition) %></select></label>
+        <label class="f"><span>Body type</span><select name="body_type"><%- sel('body_type', OPTIONS.bodyTypes, v.body_type) %></select></label>
+        <label class="f"><span>Transmission</span><select name="transmission"><%- sel('transmission', OPTIONS.transmissions, v.transmission) %></select></label>
+        <label class="f"><span>Fuel type</span><select name="fuel"><%- sel('fuel', OPTIONS.fuels, v.fuel) %></select></label>
+        <label class="f"><span>Engine</span><input name="engine" value="<%= v.engine || '' %>" placeholder="3.5L V6"></label>
+        <label class="f"><span>Drivetrain</span><input name="drivetrain" value="<%= v.drivetrain || '' %>" placeholder="AWD / 4WD / FWD"></label>
+        <label class="f"><span>Seats</span><input name="seats" type="number" min="1" max="60" value="<%= v.seats || '' %>"></label>
+        <label class="f"><span>Exterior colour</span><input name="exterior_color" value="<%= v.exterior_color || '' %>"></label>
+        <label class="f"><span>Interior</span><input name="interior_color" value="<%= v.interior_color || '' %>"></label>
+        <label class="f"><span>VIN</span><input name="vin" value="<%= v.vin || '' %>" maxlength="20"></label>
+      </div>
+      <datalist id="makes"><% ['Toyota','Lexus','Honda','Hyundai','Kia','Nissan','Mercedes-Benz','BMW','Audi','Range Rover','Land Rover','Ford','Volkswagen','Mazda','Jeep','Porsche','Tesla','Chevrolet','Mitsubishi'].forEach(m => { %><option value="<%= m %>"><% }) %></datalist>
+      <label class="f"><span>Features &amp; options <small>(one per line)</small></span><textarea name="features" rows="6" placeholder="Leather seats&#10;Sunroof&#10;Reverse camera"><%= v.features || '' %></textarea></label>
+      <label class="f"><span>Description</span><textarea name="description" rows="6"><%= v.description || '' %></textarea></label>
+    </div>
+
+    <div class="card" id="photos">
+      <h2>Photos</h2>
+      <% if (v.images && v.images.length) { %>
+        <p class="muted">The first photo is the cover image shown in listings.</p>
+        <div class="photo-grid">
+          <% v.images.forEach((img, i) => { %>
+            <figure class="<%= i === 0 ? 'is-cover' : '' %>">
+              <img src="<%= img.sm %>" alt="Photo <%= i + 1 %>">
+              <figcaption>
+                <% if (i === 0) { %><span class="tag">Cover</span><% } else { %><button form="img-<%= img.id %>-cover" class="mini">Make cover</button><% } %>
+                <% if (i > 0) { %><button form="img-<%= img.id %>-left" class="mini" aria-label="Move left">←</button><% } %>
+                <% if (i < v.images.length - 1) { %><button form="img-<%= img.id %>-right" class="mini" aria-label="Move right">→</button><% } %>
+                <button form="img-<%= img.id %>-delete" class="mini danger" data-confirm="Delete this photo?">Delete</button>
+              </figcaption>
+            </figure>
+          <% }) %>
+        </div>
+      <% } %>
+      <label class="dropzone">
+        <input type="file" name="photos" accept="image/*" multiple data-preview>
+        <strong>Upload photos</strong>
+        <span>JPG, PNG or WebP, up to 20 at a time (max 12 MB each). Photos are resized and optimised automatically.</span>
+      </label>
+      <div class="preview" data-preview-list></div>
+    </div>
+  </div>
+
+  <aside class="vform-side">
+    <div class="card sticky">
+      <h2>Publishing</h2>
+      <label class="f"><span>Availability</span><select name="status"><% OPTIONS.statuses.forEach(st => { %><option value="<%= st %>" <%= v.status === st ? 'selected' : '' %>><%= statusLabel(st) %></option><% }) %></select></label>
+      <label class="check"><input type="checkbox" name="published" value="1" <%= v.published && v.published !== '0' ? 'checked' : '' %>> Published on website</label>
+      <label class="check"><input type="checkbox" name="featured" value="1" <%= v.featured && v.featured !== '0' ? 'checked' : '' %>> Featured on homepage</label>
+      <button class="btn btn-primary btn-block" type="submit"><%= v.id ? 'Save changes' : 'Add vehicle' %></button>
+      <% if (v.id) { %>
+        <p class="muted small">Views: <%= v.views %> · Added <%= fmtDate(v.created_at) %></p>
+        <button class="btn btn-danger btn-block" form="delete-vehicle" data-confirm="Permanently remove this listing and its photos?">Remove listing</button>
+      <% } %>
+    </div>
+    <% if (locals.enq && enq.length) { %>
+      <div class="card">
+        <h2>Enquiries for this car</h2>
+        <ul class="plain"><% enq.forEach(e => { %><li><a href="/admin/enquiries/<%= e.id %>"><%= e.name %></a> <span class="st st-<%= e.status %>"><%= statusLabel(e.status) %></span><br><small class="muted"><%= fmtDate(e.created_at) %></small></li><% }) %></ul>
+      </div>
+    <% } %>
+  </aside>
+</form>
+<% if (v.id) { %>
+  <form id="delete-vehicle" method="post" action="/admin/vehicles/<%= v.id %>/delete"><input type="hidden" name="_csrf" value="<%= csrfToken %>"></form>
+  <% (v.images || []).forEach(img => { ['cover','left','right','delete'].forEach(a => { %>
+    <form id="img-<%= img.id %>-<%= a %>" method="post" action="/admin/vehicles/<%= v.id %>/images/<%= img.id %>/<%= a %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"></form>
+  <% }) }) %>
+<% } %>
+<%- include('partials/foot') %>

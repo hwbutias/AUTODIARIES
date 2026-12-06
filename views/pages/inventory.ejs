@@ -1,0 +1,96 @@
+<%- include('../partials/head') %>
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">Inventory</p>
+    <h1>Vehicles for sale</h1>
+    <p class="lede">Quality new and foreign-used vehicles, inspected and ready to view in Adenta, Accra.</p>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="wrap inventory">
+    <aside class="filters">
+      <details class="filters-panel" data-filters <%= active ? 'open' : '' %>>
+        <summary><%- include('../partials/icon', { name: 'filter' }) %> Filters<% if (active) { %> <span class="pill"><%= active %></span><% } %></summary>
+        <form method="get" action="/inventory" id="filter-form">
+          <label class="field"><span>Search</span>
+            <input type="search" name="q" value="<%= filters.q %>" placeholder="e.g. Camry, Lexus RX">
+          </label>
+          <label class="field"><span>Make</span>
+            <select name="make"><option value="">Any make</option>
+              <% facets.makes.forEach(m => { %><option <%= filters.make.toLowerCase() === m.toLowerCase() ? 'selected' : '' %>><%= m %></option><% }) %>
+            </select>
+          </label>
+          <fieldset class="field"><legend>Price (GH₵)</legend>
+            <div class="pair">
+              <input type="text" inputmode="numeric" name="minPrice" value="<%= filters.minPrice || '' %>" placeholder="Min" aria-label="Minimum price">
+              <input type="text" inputmode="numeric" name="maxPrice" value="<%= filters.maxPrice || '' %>" placeholder="Max" aria-label="Maximum price">
+            </div>
+          </fieldset>
+          <fieldset class="field"><legend>Year</legend>
+            <div class="pair">
+              <input type="number" name="minYear" min="1950" max="2100" value="<%= filters.minYear || '' %>" placeholder="From" aria-label="Year from">
+              <input type="number" name="maxYear" min="1950" max="2100" value="<%= filters.maxYear || '' %>" placeholder="To" aria-label="Year to">
+            </div>
+          </fieldset>
+          <label class="field"><span>Body type</span>
+            <select name="body"><option value="">Any</option><% OPTIONS.bodyTypes.forEach(b => { %><option <%= filters.body === b ? 'selected' : '' %>><%= b %></option><% }) %></select>
+          </label>
+          <label class="field"><span>Transmission</span>
+            <select name="transmission"><option value="">Any</option><% OPTIONS.transmissions.forEach(b => { %><option <%= filters.transmission === b ? 'selected' : '' %>><%= b %></option><% }) %></select>
+          </label>
+          <label class="field"><span>Fuel type</span>
+            <select name="fuel"><option value="">Any</option><% OPTIONS.fuels.forEach(b => { %><option <%= filters.fuel === b ? 'selected' : '' %>><%= b %></option><% }) %></select>
+          </label>
+          <label class="check"><input type="checkbox" name="status" value="all" <%= filters.status === 'all' ? 'checked' : '' %>> Include sold vehicles</label>
+          <input type="hidden" name="sort" value="<%= filters.sort %>">
+          <div class="filter-actions">
+            <button class="btn btn-primary" type="submit">Show results</button>
+            <% if (active) { %><a class="btn btn-outline" href="/inventory">Clear</a><% } %>
+          </div>
+        </form>
+      </details>
+    </aside>
+
+    <div class="results">
+      <div class="results-bar">
+        <p aria-live="polite"><strong><%= result.total %></strong> vehicle<%= result.total === 1 ? '' : 's' %><%= active ? ' match your filters' : ' available' %></p>
+        <form method="get" action="/inventory" class="sort-form" data-autosubmit>
+          <% for (const k of ['q','make','body','transmission','fuel','minPrice','maxPrice','minYear','maxYear','status']) { if (filters[k]) { %><input type="hidden" name="<%= k %>" value="<%= filters[k] %>"><% } } %>
+          <label><span class="sr">Sort by</span>
+            <select name="sort">
+              <% [['newest','Newest listings'],['price_asc','Price: low to high'],['price_desc','Price: high to low'],['year_desc','Year: newest first'],['mileage_asc','Mileage: lowest first']].forEach(([k, l]) => { %>
+                <option value="<%= k %>" <%= filters.sort === k ? 'selected' : '' %>><%= l %></option>
+              <% }) %>
+            </select>
+          </label>
+          <noscript><button class="btn btn-sm btn-outline">Sort</button></noscript>
+        </form>
+      </div>
+
+      <% if (result.list.length) { %>
+        <div class="vgrid vgrid-2"><% result.list.forEach(v => { %><%- include('../partials/vehicle-card', { v }) %><% }) %></div>
+        <% if (result.pages > 1) { %>
+          <nav class="pager" aria-label="Pagination">
+            <% if (result.page > 1) { %><a href="<%= qs({ page: result.page - 1 }) %>" rel="prev">← Previous</a><% } %>
+            <% for (let i = 1; i <= result.pages; i++) { %>
+              <% if (i === result.page) { %><span aria-current="page"><%= i %></span><% } else { %><a href="<%= qs({ page: i }) %>"><%= i %></a><% } %>
+            <% } %>
+            <% if (result.page < result.pages) { %><a href="<%= qs({ page: result.page + 1 }) %>" rel="next">Next →</a><% } %>
+          </nav>
+        <% } %>
+      <% } else { %>
+        <div class="empty-state">
+          <%- include('../partials/icon', { name: 'search_car' }) %>
+          <h2>No vehicles match those filters</h2>
+          <p>Try widening your search, or let us find it for you, here in Ghana or from the USA.</p>
+          <div class="hero-ctas center">
+            <a class="btn btn-primary" href="/request-a-vehicle?make=<%= encodeURIComponent(filters.make) %>">Request this vehicle</a>
+            <a class="btn btn-outline" href="/inventory">Clear filters</a>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+<%- include('../partials/foot') %>

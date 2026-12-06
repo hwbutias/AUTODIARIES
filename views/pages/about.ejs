@@ -1,0 +1,72 @@
+<%- include('../partials/head') %>
+<section class="page-hero page-hero-dark">
+  <div class="wrap">
+    <p class="eyebrow">About AutoDiaries</p>
+    <h1>Quality auto care that drives you forward.</h1>
+    <p class="lede"><%= s.about_intro %></p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap mv">
+    <div class="panel"><p class="eyebrow">Our mission</p><p class="mv-text"><%= s.mission %></p></div>
+    <div class="panel"><p class="eyebrow">Our vision</p><p class="mv-text"><%= s.vision %></p></div>
+  </div>
+</section>
+
+<section class="section section-soft">
+  <div class="wrap">
+    <div class="section-head"><div><p class="eyebrow">Core values</p><h2>What we stand for</h2></div></div>
+    <ul class="values">
+      <li><%- include('../partials/icon', { name: 'shield' }) %><h3>Integrity</h3><p>We describe every vehicle honestly, including its history and condition.</p></li>
+      <li><%- include('../partials/icon', { name: 'wallet' }) %><h3>Transparency</h3><p>Clear prices in cedis and itemised import quotes. No hidden charges.</p></li>
+      <li><%- include('../partials/icon', { name: 'sparkle' }) %><h3>Quality</h3><p>We only list vehicles we would be proud to drive ourselves.</p></li>
+      <li><%- include('../partials/icon', { name: 'user' }) %><h3>Customer first</h3><p>We are responsive and personal, and we're still there after the sale.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow">What makes us different</p>
+      <h2>A dealership and an import partner in one.</h2>
+      <p class="muted">Most buyers in Ghana have to choose between a local dealer's limited stock and the risk of importing alone. AutoDiaries gives you both, with one team and one standard of care.</p>
+    </div>
+    <ul class="why">
+      <li><%- include('../partials/icon', { name: 'car' }) %><div><h3>Local inventory</h3><p>Inspected vehicles you can see and test-drive in Adenta.</p></div></li>
+      <li><%- include('../partials/icon', { name: 'globe' }) %><div><h3>Direct USA access</h3><p>Sourcing from US dealers and Copart &amp; IAAI auctions.</p></div></li>
+      <li><%- include('../partials/icon', { name: 'ship' }) %><div><h3>Logistics handled</h3><p>We take care of shipping to Tema and customs clearing.</p></div></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section section-dark">
+  <div class="wrap commit">
+    <p class="eyebrow">Our commitment</p>
+    <h2>Your satisfaction is the whole point.</h2>
+    <p>From your first message to long after you drive away, we aim to make buying a car one of the easiest decisions you make. If something isn't right, we want to hear about it, and we'll make it right.</p>
+    <div class="hero-ctas center">
+      <a class="btn btn-primary btn-lg" href="/inventory">Browse inventory</a>
+      <a class="btn btn-ghost btn-lg" href="/contact">Talk to us</a>
+    </div>
+  </div>
+</section>
+
+<% if (testimonials.length) { %>
+<section class="section">
+  <div class="wrap">
+    <div class="section-head center"><div><p class="eyebrow">Customer stories</p><h2>What our customers say</h2></div></div>
+    <div class="testimonials">
+      <% testimonials.slice(0, 3).forEach(t => { %>
+        <figure class="testimonial">
+          <div class="stars" aria-label="<%= t.rating %> out of 5 stars"><% for (let i = 0; i < t.rating; i++) { %><%- include('../partials/icon', { name: 'star' }) %><% } %></div>
+          <blockquote><p>“<%= t.quote %>”</p></blockquote>
+          <figcaption><strong><%= t.name %></strong><% if (t.role) { %><span><%= t.role %></span><% } %></figcaption>
+        </figure>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+<%- include('../partials/foot') %>

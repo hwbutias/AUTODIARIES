@@ -1,0 +1,42 @@
+<%- include('partials/head') %>
+<div class="vform">
+  <div class="vform-main">
+    <div class="card flush">
+      <table class="tbl">
+        <thead><tr><th>Customer</th><th>Quote</th><th>Rating</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead>
+        <tbody>
+          <% list.forEach(t => { %>
+            <tr>
+              <td><strong><%= t.name %></strong><br><small class="muted"><%= t.role %></small></td>
+              <td><small><%= t.quote.length > 140 ? t.quote.slice(0, 140) + '…' : t.quote %></small></td>
+              <td><%= '★'.repeat(t.rating) %></td>
+              <td><%= t.published ? 'Published' : 'Hidden' %></td>
+              <td class="actions">
+                <a href="/admin/testimonials?edit=<%= t.id %>">Edit</a>
+                <form method="post" action="/admin/testimonials/<%= t.id %>/delete"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="linkish danger" data-confirm="Delete this testimonial?">Delete</button></form>
+              </td>
+            </tr>
+          <% }) %>
+          <% if (!list.length) { %><tr><td colspan="5" class="empty">No testimonials yet.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <aside class="vform-side">
+    <% const t = edit || { rating: 5, published: 1, position: list.length }; %>
+    <form class="card" method="post" action="/admin/testimonials">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <% if (edit) { %><input type="hidden" name="id" value="<%= edit.id %>"><% } %>
+      <h2><%= edit ? 'Edit testimonial' : 'Add testimonial' %></h2>
+      <label class="f"><span>Customer name *</span><input name="name" value="<%= t.name || '' %>" required></label>
+      <label class="f"><span>Detail</span><input name="role" value="<%= t.role || '' %>" placeholder="Bought a Toyota Camry"></label>
+      <label class="f"><span>Quote *</span><textarea name="quote" rows="5" required><%= t.quote || '' %></textarea></label>
+      <label class="f"><span>Rating</span><select name="rating"><% [5,4,3,2,1].forEach(r => { %><option value="<%= r %>" <%= t.rating === r ? 'selected' : '' %>><%= r %> stars</option><% }) %></select></label>
+      <label class="f"><span>Order</span><input name="position" type="number" value="<%= t.position %>"></label>
+      <label class="check"><input type="checkbox" name="published" value="1" <%= t.published ? 'checked' : '' %>> Published</label>
+      <button class="btn btn-primary btn-block"><%= edit ? 'Save changes' : 'Add testimonial' %></button>
+      <% if (edit) { %><a class="small" href="/admin/testimonials">Cancel</a><% } %>
+    </form>
+  </aside>
+</div>
+<%- include('partials/foot') %>

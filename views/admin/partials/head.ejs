@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title><%= title %> · AutoDiaries Admin</title>
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/admin.css?v=1">
+</head>
+<body class="admin">
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="side" id="side">
+    <a class="side-brand" href="/admin"><img src="/img/logo-mark.png" alt="AutoDiaries" width="160" height="36"><span>Admin</span></a>
+    <nav aria-label="Admin">
+      <% [['dashboard','/admin','Dashboard'],['vehicles','/admin/vehicles','Vehicles'],['enquiries','/admin/enquiries','Enquiries'],['content','/admin/content','Website content'],['banners','/admin/banners','Promo banners'],['testimonials','/admin/testimonials','Testimonials'],['account','/admin/account','Account']].forEach(([k, href, label]) => { %>
+        <a href="<%= href %>" <% if (locals.nav === k) { %>aria-current="page"<% } %>><%= label %><% if (k === 'enquiries' && newEnquiries) { %><span class="count"><%= newEnquiries %></span><% } %></a>
+      <% }) %>
+    </nav>
+    <div class="side-foot">
+      <a href="/" target="_blank" rel="noopener">View website ↗</a>
+      <form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="linkish" type="submit">Sign out</button></form>
+      <small><%= user.email %></small>
+    </div>
+  </aside>
+  <div class="main-col">
+    <header class="topbar">
+      <button class="menu-btn" type="button" data-side-toggle aria-controls="side" aria-expanded="false">Menu</button>
+      <h1><%= title %></h1>
+      <div class="topbar-actions"><%- locals.actions || '' %></div>
+    </header>
+    <main id="main" class="content">
+      <% if (flash) { %><div class="flash flash-<%= flash.type %>" role="status"><%= flash.text %></div><% } %>

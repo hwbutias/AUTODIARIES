@@ -1,0 +1,61 @@
+<%- include('../partials/head') %>
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">Request a vehicle</p>
+    <h1>Tell us the car you want. We'll find it.</h1>
+    <p class="lede">Not in our inventory? Share the details and the AutoDiaries team will source it in Ghana or import it from the USA.</p>
+  </div>
+</section>
+<section class="section section-tight">
+  <div class="wrap form-layout">
+    <div class="panel">
+      <% if (sent) { %>
+        <div class="alert alert-ok" role="status">
+          <strong>Request received. Thank you!</strong>
+          <p>Our team will review your request and contact you within one working day with options. You can also message us on WhatsApp for a faster response.</p>
+          <p><a class="btn btn-wa btn-sm" href="/go/whatsapp" rel="nofollow"><%- include('../partials/icon', { name: 'whatsapp' }) %> Chat on WhatsApp</a></p>
+        </div>
+      <% } %>
+      <% if (Object.keys(errors).length) { %><div class="alert alert-err" role="alert">Please check the highlighted fields.</div><% } %>
+      <form method="post" action="/request-a-vehicle" novalidate>
+        <%- include('../partials/form-hidden') %>
+        <fieldset class="choice">
+          <legend>What do you need?</legend>
+          <label><input type="radio" name="type" value="sourcing" <%= form.type !== 'import' ? 'checked' : '' %>><span><strong>Find me a car</strong><small>Source it locally or from abroad, whichever works best</small></span></label>
+          <label><input type="radio" name="type" value="import" <%= form.type === 'import' ? 'checked' : '' %>><span><strong>USA import quote</strong><small>Buy from a US auction or dealer, ship and clear it</small></span></label>
+        </fieldset>
+        <h2 class="h4">Your details</h2>
+        <div class="grid-2">
+          <%- include('../partials/field', { name: 'name', label: 'Full name', required: true, attrs: 'autocomplete="name"' }) %>
+          <%- include('../partials/field', { name: 'phone', label: 'Phone number', type: 'tel', required: true, attrs: 'autocomplete="tel"', placeholder: '+233 ...' }) %>
+        </div>
+        <%- include('../partials/field', { name: 'email', label: 'Email address', type: 'email', required: true, attrs: 'autocomplete="email"' }) %>
+        <h2 class="h4">The vehicle</h2>
+        <div class="grid-2">
+          <%- include('../partials/field', { name: 'pref_make', label: 'Preferred make', required: true, placeholder: 'e.g. Toyota', attrs: 'list="makes"' }) %>
+          <%- include('../partials/field', { name: 'pref_model', label: 'Preferred model', required: true, placeholder: 'e.g. Highlander' }) %>
+          <%- include('../partials/field', { name: 'year_range', label: 'Year or year range', placeholder: 'e.g. 2019–2022' }) %>
+          <%- include('../partials/field', { name: 'budget', label: 'Budget (GH₵)', placeholder: 'e.g. 350,000', attrs: 'inputmode="numeric"' }) %>
+        </div>
+        <%- include('../partials/field', { name: 'message', label: 'Additional requirements', type: 'textarea', placeholder: 'Colour, mileage, trim, features, timeline…' }) %>
+        <datalist id="makes"><% ['Toyota','Lexus','Honda','Hyundai','Kia','Nissan','Mercedes-Benz','BMW','Audi','Range Rover','Ford','Volkswagen','Mazda','Jeep','Porsche','Tesla'].forEach(m => { %><option value="<%= m %>"><% }) %></datalist>
+        <button class="btn btn-primary btn-lg" type="submit">Submit request</button>
+        <p class="fine">We'll only use your details to respond to this request.</p>
+      </form>
+    </div>
+    <aside class="aside-info">
+      <h2 class="h4">What happens next?</h2>
+      <ol class="mini-steps">
+        <li>We review your request, usually the same day.</li>
+        <li>We send you matching options with photos, history and pricing.</li>
+        <li>You choose, and we handle purchase, shipping and clearing.</li>
+      </ol>
+      <div class="aside-contact">
+        <p>Prefer to talk?</p>
+        <a href="<%= telHref %>"><%- include('../partials/icon', { name: 'phone' }) %> <%= s.phone %></a>
+        <a href="/go/whatsapp" rel="nofollow"><%- include('../partials/icon', { name: 'whatsapp' }) %> WhatsApp us</a>
+      </div>
+    </aside>
+  </div>
+</section>
+<%- include('../partials/foot') %>

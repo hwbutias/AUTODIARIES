@@ -1,0 +1,47 @@
+<%- include('partials/head', { actions: '<a class="btn" href="/admin/enquiries">← All enquiries</a>' }) %>
+<% const wa = e.phone ? waLink(e.phone.replace(/^0/, '233'), `Hello ${e.name.split(' ')[0]}, this is AutoDiaries following up on your ${e.vehicle_label ? 'enquiry about the ' + e.vehicle_label : 'request'}.`) : null; %>
+<div class="vform">
+  <div class="vform-main">
+    <div class="card">
+      <div class="card-head"><h2><%= OPTIONS.enquiryTypes[e.type] %></h2><span class="st st-<%= e.status %>"><%= statusLabel(e.status) %></span></div>
+      <dl class="kv">
+        <div><dt>Name</dt><dd><%= e.name %></dd></div>
+        <div><dt>Phone</dt><dd><% if (e.phone) { %><a href="tel:<%= e.phone.replace(/[^+0-9]/g, '') %>"><%= e.phone %></a><% } else { %>—<% } %></dd></div>
+        <div><dt>Email</dt><dd><% if (e.email) { %><a href="mailto:<%= e.email %>"><%= e.email %></a><% } else { %>—<% } %></dd></div>
+        <div><dt>Received</dt><dd><%= fmtDate(e.created_at) %></dd></div>
+        <% if (e.vehicle_label) { %><div><dt>Vehicle</dt><dd><% if (e.vehicle_id) { %><a href="/admin/vehicles/<%= e.vehicle_id %>/edit"><%= e.vehicle_label %></a><% } else { %><%= e.vehicle_label %> (removed)<% } %></dd></div><% } %>
+        <% if (e.pref_make || e.pref_model) { %><div><dt>Wanted</dt><dd><%= e.pref_make %> <%= e.pref_model %></dd></div><% } %>
+        <% if (e.year_range) { %><div><dt>Year(s)</dt><dd><%= e.year_range %></dd></div><% } %>
+        <% if (e.budget) { %><div><dt>Budget</dt><dd>GH₵ <%= e.budget %></dd></div><% } %>
+        <% if (e.subject) { %><div><dt>Subject</dt><dd><%= e.subject %></dd></div><% } %>
+      </dl>
+      <% if (e.message) { %><h3>Message</h3><p class="msg"><%= e.message %></p><% } %>
+      <div class="btn-row">
+        <% if (wa) { %><a class="btn btn-wa" href="<%= wa %>" target="_blank" rel="noopener">Reply on WhatsApp</a><% } %>
+        <% if (e.phone) { %><a class="btn" href="tel:<%= e.phone.replace(/[^+0-9]/g, '') %>">Call</a><% } %>
+        <% if (e.email) { %><a class="btn" href="mailto:<%= e.email %>?subject=<%= encodeURIComponent('AutoDiaries – your ' + OPTIONS.enquiryTypes[e.type].toLowerCase()) %>">Email</a><% } %>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Follow-up notes</h2>
+      <% if (notes.length) { %>
+        <ul class="notes"><% notes.forEach(n => { %><li><p><%= n.note %></p><small class="muted"><%= n.author %> · <%= fmtDate(n.created_at) %></small></li><% }) %></ul>
+      <% } else { %><p class="muted">No notes yet.</p><% } %>
+    </div>
+  </div>
+  <aside class="vform-side">
+    <form class="card sticky" method="post" action="/admin/enquiries/<%= e.id %>">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <h2>Update</h2>
+      <label class="f"><span>Status</span><select name="status"><% OPTIONS.enquiryStatuses.forEach(st => { %><option value="<%= st %>" <%= e.status === st ? 'selected' : '' %>><%= statusLabel(st) %></option><% }) %></select></label>
+      <label class="f"><span>Add a note</span><textarea name="note" rows="4" placeholder="e.g. Called, customer will visit Saturday."></textarea></label>
+      <button class="btn btn-primary btn-block" type="submit">Save</button>
+      <p class="muted small">Mark an enquiry “Converted” when it results in a sale. This feeds the conversion rate on the dashboard.</p>
+    </form>
+    <form method="post" action="/admin/enquiries/<%= e.id %>/delete" class="card">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button class="btn btn-danger btn-block" data-confirm="Delete this enquiry permanently?">Delete enquiry</button>
+    </form>
+  </aside>
+</div>
+<%- include('partials/foot') %>

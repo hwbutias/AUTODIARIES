@@ -1,0 +1,48 @@
+<%- include('../partials/head') %>
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">Contact us</p>
+    <h1>Let's find your next car.</h1>
+    <p class="lede">Visit our showroom in Adenta, call, or send us a message. We usually reply within a few hours.</p>
+  </div>
+</section>
+<section class="section section-tight">
+  <div class="wrap form-layout">
+    <div class="panel">
+      <h2 class="h4">Send us a message</h2>
+      <% if (sent) { %>
+        <div class="alert alert-ok" role="status"><strong>Message sent. Thank you!</strong><p>We'll get back to you shortly.</p></div>
+      <% } %>
+      <% if (Object.keys(errors).length) { %><div class="alert alert-err" role="alert">Please check the highlighted fields.</div><% } %>
+      <form method="post" action="/contact" novalidate>
+        <%- include('../partials/form-hidden') %>
+        <div class="grid-2">
+          <%- include('../partials/field', { name: 'name', label: 'Full name', required: true, attrs: 'autocomplete="name"' }) %>
+          <%- include('../partials/field', { name: 'phone', label: 'Phone number', type: 'tel', attrs: 'autocomplete="tel"', placeholder: '+233 ...' }) %>
+        </div>
+        <%- include('../partials/field', { name: 'email', label: 'Email address', type: 'email', required: true, attrs: 'autocomplete="email"' }) %>
+        <%- include('../partials/field', { name: 'subject', label: 'Subject', placeholder: 'e.g. Viewing appointment' }) %>
+        <%- include('../partials/field', { name: 'message', label: 'Message', type: 'textarea', rows: 5, required: true }) %>
+        <button class="btn btn-primary btn-lg" type="submit">Send message</button>
+      </form>
+    </div>
+    <aside class="aside-info contact-list">
+      <a href="<%= telHref %>"><%- include('../partials/icon', { name: 'phone' }) %><span><small>Phone</small><%= s.phone %></span></a>
+      <a href="/go/whatsapp" rel="nofollow"><%- include('../partials/icon', { name: 'whatsapp' }) %><span><small>WhatsApp</small>Chat with us now</span></a>
+      <a href="mailto:<%= s.email %>"><%- include('../partials/icon', { name: 'mail' }) %><span><small>Email</small><% const [eu, ed] = s.email.split("@"); %><%= eu %><% if (ed) { %>@<wbr><%= ed %><% } %></span></a>
+      <a href="https://www.instagram.com/<%= s.instagram %>" target="_blank" rel="noopener"><%- include('../partials/icon', { name: 'instagram' }) %><span><small>Instagram</small>@<%= s.instagram %></span></a>
+      <a href="https://www.snapchat.com/add/<%= s.snapchat %>" target="_blank" rel="noopener"><%- include('../partials/icon', { name: 'snapchat' }) %><span><small>Snapchat</small>@<%= s.snapchat %></span></a>
+      <div><%- include('../partials/icon', { name: 'pin' }) %><span><small>Location</small><%= s.address %></span></div>
+      <div><%- include('../partials/icon', { name: 'clock' }) %><span><small>Opening hours</small><%= s.hours %></span></div>
+    </aside>
+  </div>
+</section>
+<section class="section section-tight" id="map">
+  <div class="wrap">
+    <div class="map">
+      <iframe title="AutoDiaries location on Google Maps" src="https://www.google.com/maps?q=<%= encodeURIComponent(s.map_query) %>&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+    <p class="fine"><a href="https://www.google.com/maps/search/?api=1&query=<%= encodeURIComponent(s.map_query) %>" target="_blank" rel="noopener">Open in Google Maps →</a></p>
+  </div>
+</section>
+<%- include('../partials/foot') %>

@@ -1,0 +1,35 @@
+<%- include('partials/head', { actions: '<a class="btn btn-primary" href="/admin/vehicles/new">+ Add vehicle</a>' }) %>
+<form class="toolbar" method="get">
+  <input type="search" name="q" value="<%= f.q %>" placeholder="Search make, model, year, VIN" aria-label="Search vehicles">
+  <select name="status" aria-label="Status"><option value="">All statuses</option><% OPTIONS.statuses.forEach(st => { %><option value="<%= st %>" <%= f.status === st ? 'selected' : '' %>><%= statusLabel(st) %></option><% }) %></select>
+  <button class="btn" type="submit">Filter</button>
+  <% if (f.q || f.status) { %><a href="/admin/vehicles">Clear</a><% } %>
+</form>
+<div class="card flush">
+  <table class="tbl vtbl">
+    <thead><tr><th>Vehicle</th><th>Price</th><th>Status</th><th class="num">Views</th><th>Visibility</th><th><span class="sr">Actions</span></th></tr></thead>
+    <tbody>
+      <% list.forEach(v => { %>
+        <tr>
+          <td class="vcell">
+            <a href="/admin/vehicles/<%= v.id %>/edit" class="thumb"><% if (v.cover) { %><img src="<%= v.cover.sm %>" alt="" loading="lazy"><% } else { %><span>No photo</span><% } %></a>
+            <div><a href="/admin/vehicles/<%= v.id %>/edit"><strong><%= v.title %></strong></a><br><small class="muted"><%= v.images.length %> photo<%= v.images.length === 1 ? '' : 's' %> · <%= v.mileage != null ? num(v.mileage) + ' ' + v.mileage_unit : 'mileage n/a' %></small></div>
+          </td>
+          <td><%= cedis(v.price) %></td>
+          <td>
+            <form method="post" action="/admin/vehicles/<%= v.id %>/status" class="inline-status">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <select name="status" data-autosubmit aria-label="Status for <%= v.title %>" class="st-select st-<%= v.status %>"><% OPTIONS.statuses.forEach(st => { %><option value="<%= st %>" <%= v.status === st ? 'selected' : '' %>><%= statusLabel(st) %></option><% }) %></select>
+              <noscript><button class="btn btn-sm">Save</button></noscript>
+            </form>
+          </td>
+          <td class="num"><%= v.views %></td>
+          <td><%= v.published ? 'Published' : 'Hidden' %><%= v.featured ? ' · ★ Featured' : '' %></td>
+          <td class="actions"><a href="/admin/vehicles/<%= v.id %>/edit">Edit</a> <% if (v.published) { %><a href="/inventory/<%= v.slug %>" target="_blank" rel="noopener">View ↗</a><% } %></td>
+        </tr>
+      <% }) %>
+      <% if (!list.length) { %><tr><td colspan="6" class="empty">No vehicles found. <a href="/admin/vehicles/new">Add your first vehicle</a>.</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+<%- include('partials/foot') %>

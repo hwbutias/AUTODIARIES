@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sign in · AutoDiaries Admin</title>
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/admin.css?v=1">
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <img src="/img/logo.png" alt="AutoDiaries" width="300" height="83">
+    <h1>Admin sign in</h1>
+    <% if (error) { %><div class="flash flash-warn" role="alert"><%= error %></div><% } %>
+    <form method="post" action="/admin/login">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label class="f"><span>Email</span><input type="email" name="email" value="<%= email %>" required autocomplete="username" autofocus></label>
+      <label class="f"><span>Password</span><input type="password" name="password" required autocomplete="current-password"></label>
+      <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+    </form>
+    <a class="back" href="/">← Back to website</a>
+  </main>
+</body>
+</html>

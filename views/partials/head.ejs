@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en-GH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<% const fullTitle = title ? `${title} | AutoDiaries Ghana` : 'AutoDiaries | Quality Cars in Accra & USA Vehicle Imports'; %>
+<title><%= fullTitle %></title>
+<meta name="description" content="<%= description || 'AutoDiaries is a car dealership in Adenta, Accra. Browse quality vehicles for sale in Ghana or import your next car from the USA, with sourcing, shipping and clearing handled for you.' %>">
+<% if (noindex) { %><meta name="robots" content="noindex, follow"><% } %>
+<link rel="canonical" href="<%= canonical %>">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoDiaries">
+<meta property="og:title" content="<%= fullTitle %>">
+<meta property="og:url" content="<%= canonical %>">
+<meta property="og:image" content="<%= config.siteUrl %><%= ogImage || '/img/og.png' %>">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0d10">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css?v=1">
+<script type="application/ld+json"><%- JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'AutoDealer', name: 'AutoDiaries', url: config.siteUrl,
+  logo: config.siteUrl + '/img/logo.png', telephone: s.phone, email: s.email,
+  address: { '@type': 'PostalAddress', addressLocality: 'Adenta, Accra', addressCountry: 'GH' },
+  sameAs: ['https://www.instagram.com/' + s.instagram, 'https://www.snapchat.com/add/' + s.snapchat],
+}).replace(/</g, '\\u003c') %></script>
+<% if (config.gaId) { %>
+<script async src="https://www.googletagmanager.com/gtag/js?id=<%= config.gaId %>"></script>
+<script src="/js/ga.js" data-id="<%= config.gaId %>"></script>
+<% } %>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header" data-header>
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="AutoDiaries home"><img src="/img/logo-mark.png" alt="AutoDiaries" width="200" height="45"></a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav" data-nav-toggle><span></span><span></span><span class="sr">Menu</span></button>
+    <nav id="site-nav" class="site-nav" aria-label="Main">
+      <% [['/inventory','Inventory'],['/import-services','Import from USA'],['/request-a-vehicle','Request a Vehicle'],['/about','About'],['/contact','Contact']].forEach(([href, label]) => { %>
+        <a href="<%= href %>" <% if (path === href) { %>aria-current="page"<% } %>><%= label %></a>
+      <% }) %>
+      <a class="btn btn-wa btn-sm" href="/go/whatsapp" rel="nofollow"><%- include('icon', { name: 'whatsapp' }) %> WhatsApp</a>
+    </nav>
+  </div>
+</header>
+<main id="main">

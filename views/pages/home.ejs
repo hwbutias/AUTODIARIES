@@ -1,0 +1,164 @@
+<%- include('../partials/head') %>
+
+<section class="hero<%= s.hero_image ? ' has-image' : '' %>">
+  <% if (s.hero_image) { %>
+    <picture class="hero-bg">
+      <source media="(max-width: 700px)" srcset="<%= imgUrl(s.hero_image, 'sm') %>">
+      <img src="<%= imgUrl(s.hero_image, 'lg') %>" alt="" fetchpriority="high">
+    </picture>
+  <% } else { %>
+    <div class="hero-bg hero-art" aria-hidden="true"><%- include('../partials/car-placeholder', { body: 'SUV' }) %></div>
+  <% } %>
+  <div class="wrap hero-inner">
+    <p class="eyebrow"><%= s.hero_eyebrow %></p>
+    <h1><%= s.hero_title %></h1>
+    <p class="lede"><%= s.hero_subtitle %></p>
+    <div class="hero-ctas">
+      <a class="btn btn-primary btn-lg" href="/inventory">Browse inventory <%- include('../partials/icon', { name: 'arrow' }) %></a>
+      <a class="btn btn-ghost btn-lg" href="/import-services">Import a vehicle</a>
+    </div>
+    <form class="quick-search" action="/inventory" method="get" role="search" aria-label="Quick vehicle search">
+      <label><span>Make</span>
+        <select name="make"><option value="">Any make</option><% facets.makes.forEach(m => { %><option><%= m %></option><% }) %></select>
+      </label>
+      <label><span>Body type</span>
+        <select name="body"><option value="">Any body</option><% ['SUV','Sedan','Pickup','Hatchback','Coupe','Van'].forEach(b => { %><option><%= b %></option><% }) %></select>
+      </label>
+      <label><span>Max budget</span>
+        <select name="maxPrice"><option value="">Any price</option><% [150000,250000,400000,600000,900000,1500000].forEach(p => { %><option value="<%= p %>">Up to <%= cedis(p) %></option><% }) %></select>
+      </label>
+      <button class="btn btn-primary" type="submit"><%- include('../partials/icon', { name: 'search' }) %> Search<% if (counts && counts.available) { %> <%= counts.available %> cars<% } %></button>
+    </form>
+  </div>
+  <div class="wrap hero-stats">
+    <% [1,2,3].forEach(i => { %>
+      <div><strong><%= s['stat_' + i + '_value'] %></strong><span><%= s['stat_' + i + '_label'] %></span></div>
+    <% }) %>
+  </div>
+</section>
+
+<% if (banners.length) { %>
+<section class="section section-tight">
+  <div class="wrap">
+    <div class="banners" data-banners>
+      <% banners.forEach(b => { %>
+        <article class="banner">
+          <img src="<%= imgUrl(b.image, 'lg') %>" alt="" loading="lazy">
+          <div class="banner-copy">
+            <h2><%= b.title %></h2>
+            <% if (b.subtitle) { %><p><%= b.subtitle %></p><% } %>
+            <% if (b.link_url) { %><a class="btn btn-primary btn-sm" href="<%= b.link_url %>"><%= b.link_text || 'Learn more' %></a><% } %>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Ready in Accra</p>
+        <h2>Featured vehicles</h2>
+      </div>
+      <a class="link-arrow" href="/inventory">View all inventory <%- include('../partials/icon', { name: 'arrow' }) %></a>
+    </div>
+    <% if (featured.length) { %>
+      <div class="vgrid"><% featured.forEach(v => { %><%- include('../partials/vehicle-card', { v }) %><% }) %></div>
+    <% } else { %>
+      <p class="empty">New arrivals are on their way. <a href="/request-a-vehicle">Tell us what you're looking for</a> and we'll find it.</p>
+    <% } %>
+  </div>
+</section>
+
+<section class="section section-dark">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">What we do</p>
+        <h2>One partner, from search to keys in hand</h2>
+      </div>
+    </div>
+    <div class="services">
+      <a class="service" href="/inventory">
+        <%- include('../partials/icon', { name: 'car' }) %>
+        <h3>Vehicle sales</h3>
+        <p>Inspected new and foreign-used vehicles, ready for viewing in Adenta, with clear prices in cedis.</p>
+      </a>
+      <a class="service" href="/import-services">
+        <%- include('../partials/icon', { name: 'globe' }) %>
+        <h3>USA sourcing</h3>
+        <p>We find the exact car you want from trusted US dealers and private sellers.</p>
+      </a>
+      <a class="service" href="/import-services#auctions">
+        <%- include('../partials/icon', { name: 'gavel' }) %>
+        <h3>Copart &amp; IAAI auctions</h3>
+        <p>We bid on your behalf at Copart and IAAI, with a vehicle history check before every bid.</p>
+      </a>
+      <a class="service" href="/import-services#shipping">
+        <%- include('../partials/icon', { name: 'ship' }) %>
+        <h3>Shipping &amp; clearing</h3>
+        <p>We handle ocean freight to Tema and customs clearing in Ghana, and keep you updated on every step.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow">Why AutoDiaries</p>
+      <h2>Buying a car should feel this clear.</h2>
+      <p class="muted">We built AutoDiaries around the questions Ghanaian buyers ask most. Is the car what they say it is? What will it really cost? Who handles the paperwork?</p>
+      <div class="hero-ctas">
+        <a class="btn btn-dark" href="/about">About us</a>
+        <a class="btn btn-outline" href="/contact">Visit our showroom</a>
+      </div>
+    </div>
+    <ul class="why">
+      <li><%- include('../partials/icon', { name: 'shield' }) %><div><h3>Inspected vehicles</h3><p>Every car is checked before it is listed, and we share history reports for imports.</p></div></li>
+      <li><%- include('../partials/icon', { name: 'wallet' }) %><div><h3>Transparent pricing</h3><p>Prices are in Ghana cedis, and import quotes are broken down line by line. No surprises at the port.</p></div></li>
+      <li><%- include('../partials/icon', { name: 'chat' }) %><div><h3>Fast, human support</h3><p>You can reach a real person on WhatsApp, phone or in person, before and after you buy.</p></div></li>
+      <li><%- include('../partials/icon', { name: 'handshake' }) %><div><h3>End-to-end service</h3><p>We handle sourcing, auctions, shipping and clearing with one team and one point of contact.</p></div></li>
+    </ul>
+  </div>
+</section>
+
+<% if (testimonials.length) { %>
+<section class="section section-soft">
+  <div class="wrap">
+    <div class="section-head center">
+      <div><p class="eyebrow">Customer stories</p><h2>Trusted by drivers across Ghana</h2></div>
+    </div>
+    <div class="testimonials">
+      <% testimonials.slice(0, 6).forEach(t => { %>
+        <figure class="testimonial">
+          <div class="stars" aria-label="<%= t.rating %> out of 5 stars"><% for (let i = 0; i < t.rating; i++) { %><%- include('../partials/icon', { name: 'star' }) %><% } %></div>
+          <blockquote><p>“<%= t.quote %>”</p></blockquote>
+          <figcaption><strong><%= t.name %></strong><% if (t.role) { %><span><%= t.role %></span><% } %></figcaption>
+        </figure>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<section class="section">
+  <div class="wrap">
+    <div class="cta-band">
+      <div>
+        <h2>Can't find the car you want?</h2>
+        <p>Tell us the make, model and budget. We'll source it in Ghana or import it from the USA.</p>
+      </div>
+      <div class="hero-ctas">
+        <a class="btn btn-primary btn-lg" href="/request-a-vehicle">Request a vehicle</a>
+        <a class="btn btn-wa btn-lg" href="/go/whatsapp" rel="nofollow"><%- include('../partials/icon', { name: 'whatsapp' }) %> Chat on WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/contact-strip') %>
+<%- include('../partials/foot') %>

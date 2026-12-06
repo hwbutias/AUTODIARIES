@@ -1,0 +1,57 @@
+<%- include('partials/head') %>
+<form method="post" action="/admin/content" enctype="multipart/form-data" class="vform">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="vform-main">
+    <div class="card">
+      <h2>Homepage hero</h2>
+      <label class="f"><span>Small heading</span><input name="hero_eyebrow" value="<%= s.hero_eyebrow %>"></label>
+      <label class="f"><span>Headline</span><input name="hero_title" value="<%= s.hero_title %>"></label>
+      <label class="f"><span>Introduction</span><textarea name="hero_subtitle" rows="3"><%= s.hero_subtitle %></textarea></label>
+      <div class="hero-img-row">
+        <% if (s.hero_image) { %><img src="<%= imgUrl(s.hero_image, 'sm') %>" alt="Current hero image"><% } %>
+        <div>
+          <label class="f"><span>Hero background photo <small>(wide landscape, ideally 2000px+)</small></span><input type="file" name="hero_image_file" accept="image/*"></label>
+          <% if (s.hero_image) { %><label class="check"><input type="checkbox" name="remove_hero" value="1"> Remove photo and use the default design</label><% } %>
+        </div>
+      </div>
+      <div class="fgrid">
+        <% [1,2,3].forEach(i => { %>
+          <label class="f"><span>Highlight <%= i %> value</span><input name="stat_<%= i %>_value" value="<%= s['stat_' + i + '_value'] %>"></label>
+          <label class="f"><span>Highlight <%= i %> label</span><input name="stat_<%= i %>_label" value="<%= s['stat_' + i + '_label'] %>"></label>
+          <span></span>
+        <% }) %>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Featured vehicles</h2>
+      <p class="muted">Tick the vehicles to show on the homepage (up to 6 are shown).</p>
+      <div class="feature-pick">
+        <% featured.forEach(v => { %>
+          <label class="check"><input type="checkbox" name="featured" value="<%= v.id %>" <%= v.featured ? 'checked' : '' %>> <%= v.title %> <small class="muted">· <%= statusLabel(v.status) %></small></label>
+        <% }) %>
+        <% if (!featured.length) { %><p class="muted">No unsold vehicles yet.</p><% } %>
+      </div>
+    </div>
+    <div class="card">
+      <h2>About page</h2>
+      <label class="f"><span>Company background</span><textarea name="about_intro" rows="4"><%= s.about_intro %></textarea></label>
+      <label class="f"><span>Mission</span><textarea name="mission" rows="2"><%= s.mission %></textarea></label>
+      <label class="f"><span>Vision</span><textarea name="vision" rows="2"><%= s.vision %></textarea></label>
+    </div>
+  </div>
+  <aside class="vform-side">
+    <div class="card sticky">
+      <h2>Contact information</h2>
+      <label class="f"><span>Phone (displayed)</span><input name="phone" value="<%= s.phone %>"></label>
+      <label class="f"><span>WhatsApp number <small>(international, digits only)</small></span><input name="whatsapp" value="<%= s.whatsapp %>" inputmode="numeric"></label>
+      <label class="f"><span>Email</span><input name="email" type="email" value="<%= s.email %>"></label>
+      <label class="f"><span>Address</span><input name="address" value="<%= s.address %>"></label>
+      <label class="f"><span>Google Maps search / place</span><input name="map_query" value="<%= s.map_query %>"></label>
+      <label class="f"><span>Opening hours</span><input name="hours" value="<%= s.hours %>"></label>
+      <label class="f"><span>Instagram handle</span><input name="instagram" value="<%= s.instagram %>"></label>
+      <label class="f"><span>Snapchat handle</span><input name="snapchat" value="<%= s.snapchat %>"></label>
+      <button class="btn btn-primary btn-block" type="submit">Save all changes</button>
+    </div>
+  </aside>
+</form>
+<%- include('partials/foot') %>

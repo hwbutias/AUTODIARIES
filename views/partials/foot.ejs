@@ -1,0 +1,47 @@
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <img src="/img/logo-mark.png" alt="AutoDiaries" width="180" height="40" loading="lazy">
+      <p>Quality Auto Care That Drives You Forward. A Ghanaian dealership and USA vehicle import partner, based in Adenta, Accra.</p>
+      <div class="socials">
+        <a href="https://www.instagram.com/<%= s.instagram %>" rel="noopener" target="_blank" aria-label="Instagram @<%= s.instagram %>"><%- include('icon', { name: 'instagram' }) %></a>
+        <a href="https://www.snapchat.com/add/<%= s.snapchat %>" rel="noopener" target="_blank" aria-label="Snapchat @<%= s.snapchat %>"><%- include('icon', { name: 'snapchat' }) %></a>
+        <a href="/go/whatsapp" rel="nofollow" aria-label="WhatsApp"><%- include('icon', { name: 'whatsapp' }) %></a>
+      </div>
+    </div>
+    <div>
+      <h2 class="footer-h">Explore</h2>
+      <ul class="footer-links">
+        <li><a href="/inventory">Vehicles for sale</a></li>
+        <li><a href="/import-services">Import from the USA</a></li>
+        <li><a href="/request-a-vehicle">Request a vehicle</a></li>
+        <li><a href="/about">About AutoDiaries</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="footer-h">Contact</h2>
+      <ul class="footer-links">
+        <li><a href="<%= telHref %>"><%= s.phone %></a></li>
+        <li><a href="mailto:<%= s.email %>"><%= s.email %></a></li>
+        <li><%= s.address %></li>
+        <li><%= s.hours %></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="footer-h">Follow</h2>
+      <ul class="footer-links">
+        <li><a href="https://www.instagram.com/<%= s.instagram %>" rel="noopener" target="_blank">Instagram @<%= s.instagram %></a></li>
+        <li><a href="https://www.snapchat.com/add/<%= s.snapchat %>" rel="noopener" target="_blank">Snapchat @<%= s.snapchat %></a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap footer-base">
+    <span>© <%= new Date().getFullYear() %> AutoDiaries. All rights reserved.</span>
+    <span>Adenta, Accra, Ghana</span>
+  </div>
+</footer>
+<a class="wa-float" href="/go/whatsapp<%= locals.v && locals.v.slug ? '?v=' + v.slug : '' %>" rel="nofollow" aria-label="Chat with AutoDiaries on WhatsApp"><%- include('icon', { name: 'whatsapp' }) %></a>
+<script src="/js/site.js?v=1" defer></script>
+</body>
+</html>

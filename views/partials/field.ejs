@@ -1,0 +1,10 @@
+<% const id = (locals.prefix || 'f') + '-' + name; const err = errors && errors[name]; %>
+<div class="field<%= err ? ' has-error' : '' %>">
+  <label for="<%= id %>"><%= label %><% if (locals.required) { %> <span class="req" aria-hidden="true">*</span><% } else if (!locals.noOptional) { %> <span class="opt">(optional)</span><% } %></label>
+  <% if (locals.type === 'textarea') { %>
+    <textarea id="<%= id %>" name="<%= name %>" rows="<%= locals.rows || 4 %>" <%= locals.required ? 'required' : '' %> placeholder="<%= locals.placeholder || '' %>" <%- err ? `aria-invalid="true" aria-describedby="${id}-err"` : '' %>><%= (form && form[name]) || '' %></textarea>
+  <% } else { %>
+    <input id="<%= id %>" name="<%= name %>" type="<%= locals.type || 'text' %>" value="<%= (form && form[name]) || '' %>" <%= locals.required ? 'required' : '' %> <%- locals.attrs || '' %> placeholder="<%= locals.placeholder || '' %>" <%- err ? `aria-invalid="true" aria-describedby="${id}-err"` : '' %>>
+  <% } %>
+  <% if (err) { %><p class="field-error" id="<%= id %>-err"><%= err %></p><% } %>
+</div>

@@ -1,0 +1,39 @@
+<%- include('partials/head') %>
+<div class="vform">
+  <div class="vform-main">
+    <div class="card flush">
+      <table class="tbl">
+        <thead><tr><th>Banner</th><th>Link</th><th>Order</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead>
+        <tbody>
+          <% list.forEach(b => { %>
+            <tr>
+              <td class="vcell"><span class="thumb"><img src="<%= imgUrl(b.image, 'sm') %>" alt=""></span><div><strong><%= b.title %></strong><br><small class="muted"><%= b.subtitle %></small></div></td>
+              <td><small><%= b.link_url || '—' %></small></td>
+              <td><%= b.position %></td>
+              <td><%= b.active ? 'Showing' : 'Hidden' %></td>
+              <td class="actions">
+                <form method="post" action="/admin/banners/<%= b.id %>/toggle"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="linkish"><%= b.active ? 'Hide' : 'Show' %></button></form>
+                <form method="post" action="/admin/banners/<%= b.id %>/delete"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="linkish danger" data-confirm="Delete this banner?">Delete</button></form>
+              </td>
+            </tr>
+          <% }) %>
+          <% if (!list.length) { %><tr><td colspan="5" class="empty">No banners yet. Active banners appear on the homepage below the hero.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <aside class="vform-side">
+    <form class="card" method="post" action="/admin/banners" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <h2>Add a banner</h2>
+      <label class="f"><span>Title *</span><input name="title" required maxlength="120" placeholder="December arrivals are here"></label>
+      <label class="f"><span>Subtitle</span><input name="subtitle" maxlength="300"></label>
+      <label class="f"><span>Image * <small>(wide, e.g. 2000×700)</small></span><input type="file" name="image" accept="image/*" required></label>
+      <label class="f"><span>Button link</span><input name="link_url" placeholder="/inventory?body=SUV"></label>
+      <label class="f"><span>Button text</span><input name="link_text" maxlength="40" placeholder="Shop SUVs"></label>
+      <label class="f"><span>Order</span><input name="position" type="number" value="0"></label>
+      <button class="btn btn-primary btn-block">Add banner</button>
+    </form>
+  </aside>
+</div>
+<%- include('partials/foot') %>

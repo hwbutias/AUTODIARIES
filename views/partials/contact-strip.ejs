@@ -1,0 +1,8 @@
+<section class="section section-tight">
+  <div class="wrap contact-strip">
+    <a href="<%= telHref %>"><%- include('icon', { name: 'phone' }) %><span><small>Call us</small><%= s.phone %></span></a>
+    <a href="/go/whatsapp" rel="nofollow"><%- include('icon', { name: 'whatsapp' }) %><span><small>WhatsApp</small>Chat with us</span></a>
+    <a href="mailto:<%= s.email %>"><%- include('icon', { name: 'mail' }) %><span><small>Email</small><% const [eu, ed] = s.email.split("@"); %><%= eu %><% if (ed) { %>@<wbr><%= ed %><% } %></span></a>
+    <a href="/contact#map"><%- include('icon', { name: 'pin' }) %><span><small>Visit</small><%= s.address %></span></a>
+  </div>
+</section>

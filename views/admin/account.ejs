@@ -1,0 +1,31 @@
+<%- include('partials/head') %>
+<div class="grid-2">
+  <form class="card" method="post" action="/admin/account/password">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <h2>Change your password</h2>
+    <input type="text" name="username" value="<%= user.email %>" autocomplete="username" hidden>
+    <label class="f"><span>Current password</span><input type="password" name="current_password" required autocomplete="current-password"></label>
+    <label class="f"><span>New password <small>(at least 10 characters)</small></span><input type="password" name="new_password" required minlength="10" autocomplete="new-password"></label>
+    <label class="f"><span>Confirm new password</span><input type="password" name="confirm_password" required minlength="10" autocomplete="new-password"></label>
+    <button class="btn btn-primary">Change password</button>
+  </form>
+  <div class="card">
+    <h2>Administrators</h2>
+    <ul class="plain">
+      <% users.forEach(u => { %>
+        <li class="user-row"><span><strong><%= u.name %></strong><br><small class="muted"><%= u.email %></small></span>
+          <% if (u.email !== user.email) { %><form method="post" action="/admin/account/users/<%= u.id %>/delete"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="linkish danger" data-confirm="Remove <%= u.email %>?">Remove</button></form><% } else { %><small class="muted">You</small><% } %>
+        </li>
+      <% }) %>
+    </ul>
+    <form method="post" action="/admin/account/users" class="sub-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <h3>Add administrator</h3>
+      <label class="f"><span>Name</span><input name="name"></label>
+      <label class="f"><span>Email</span><input type="email" name="email" required autocomplete="off"></label>
+      <label class="f"><span>Temporary password <small>(10+ characters)</small></span><input type="password" name="password" required minlength="10" autocomplete="new-password"></label>
+      <button class="btn">Add administrator</button>
+    </form>
+  </div>
+</div>
+<%- include('partials/foot') %>

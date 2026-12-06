@@ -1,0 +1,140 @@
+<%- include('../partials/head') %>
+<script type="application/ld+json"><%- JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'Car', name: v.title, brand: { '@type': 'Brand', name: v.make }, model: v.model,
+  vehicleModelDate: String(v.year), bodyType: v.body_type, fuelType: v.fuel, vehicleTransmission: v.transmission,
+  mileageFromOdometer: v.mileage != null ? { '@type': 'QuantitativeValue', value: v.mileage, unitCode: v.mileage_unit === 'mi' ? 'SMI' : 'KMT' } : undefined,
+  itemCondition: v.condition === 'Brand New' ? 'https://schema.org/NewCondition' : 'https://schema.org/UsedCondition',
+  image: v.images.map(i => config.siteUrl + i.lg), description: v.description,
+  offers: v.price ? { '@type': 'Offer', price: v.price, priceCurrency: 'GHS', availability: v.status === 'available' ? 'https://schema.org/InStock' : v.status === 'reserved' ? 'https://schema.org/LimitedAvailability' : 'https://schema.org/SoldOut', url: config.siteUrl + '/inventory/' + v.slug } : undefined,
+}).replace(/</g, '\\u003c') %></script>
+
+<div class="wrap crumbs-wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/inventory">Inventory</a><span>/</span><span aria-current="page"><%= v.make %> <%= v.model %></span></nav>
+</div>
+
+<section class="section section-tight">
+  <div class="wrap vdetail">
+    <div class="vdetail-main">
+      <div class="gallery" data-gallery>
+        <div class="gallery-main">
+          <% if (v.images.length) { %>
+            <img src="<%= v.images[0].lg %>" alt="<%= v.title %>, photo 1 of <%= v.images.length %>" data-gallery-main width="1600" height="1067" fetchpriority="high">
+            <% if (v.images.length > 1) { %>
+              <button class="gal-nav prev" type="button" data-gallery-prev aria-label="Previous photo"><%- include('../partials/icon', { name: 'chevron_l' }) %></button>
+              <button class="gal-nav next" type="button" data-gallery-next aria-label="Next photo"><%- include('../partials/icon', { name: 'chevron_r' }) %></button>
+              <span class="gal-count" data-gallery-count>1 / <%= v.images.length %></span>
+            <% } %>
+          <% } else { %>
+            <%- include('../partials/car-placeholder', { body: v.body_type }) %>
+          <% } %>
+          <span class="badge badge-<%= v.status %>"><%= statusLabel(v.status) %></span>
+        </div>
+        <% if (v.images.length > 1) { %>
+          <div class="gallery-thumbs" role="list">
+            <% v.images.forEach((img, i) => { %>
+              <button type="button" role="listitem" class="<%= i === 0 ? 'is-active' : '' %>" data-gallery-thumb="<%= i %>" data-src="<%= img.lg %>" aria-label="Show photo <%= i + 1 %>">
+                <img src="<%= img.sm %>" alt="" loading="lazy" width="160" height="107">
+              </button>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="vdetail-head mobile-only">
+        <p class="eyebrow"><%= v.year %> · <%= v.condition %></p>
+        <h1><%= v.make %> <%= v.model %> <span><%= v.trim %></span></h1>
+        <p class="price-lg"><%= cedis(v.price) %></p>
+        <div class="mobile-ctas">
+          <a class="btn btn-wa" href="/go/whatsapp?v=<%= v.slug %>" rel="nofollow"><%- include('../partials/icon', { name: 'whatsapp' }) %> WhatsApp</a>
+          <a class="btn btn-outline" href="#enquire">Enquire / call back</a>
+        </div>
+      </div>
+
+      <h2 class="h3">Key specifications</h2>
+      <dl class="specs">
+        <% [
+          ['Year', v.year], ['Make', v.make], ['Model', v.model + (v.trim ? ' ' + v.trim : '')],
+          ['Mileage', v.mileage != null ? (v.mileage === 0 ? 'Brand new' : num(v.mileage) + ' ' + v.mileage_unit) : ''],
+          ['Condition', v.condition], ['Transmission', v.transmission], ['Fuel type', v.fuel], ['Body type', v.body_type],
+          ['Engine', v.engine], ['Drivetrain', v.drivetrain], ['Seats', v.seats], ['Exterior colour', v.exterior_color], ['Interior', v.interior_color],
+          ['VIN', v.vin], ['Availability', statusLabel(v.status)],
+        ].filter(([, val]) => val !== '' && val != null).forEach(([k, val]) => { %>
+          <div><dt><%= k %></dt><dd><%= val %></dd></div>
+        <% }) %>
+      </dl>
+
+      <% if (v.featureList.length) { %>
+        <h2 class="h3">Features &amp; options</h2>
+        <ul class="features"><% v.featureList.forEach(f => { %><li><%- include('../partials/icon', { name: 'check' }) %><%= f %></li><% }) %></ul>
+      <% } %>
+
+      <% if (v.description) { %>
+        <h2 class="h3">About this vehicle</h2>
+        <div class="prose"><% v.description.split(/\n{2,}/).forEach(p => { %><p><%= p %></p><% }) %></div>
+      <% } %>
+    </div>
+
+    <aside class="vdetail-side">
+      <div class="panel sticky">
+        <div class="desktop-only">
+          <p class="eyebrow"><%= v.year %> · <%= v.condition %></p>
+          <h1 class="vtitle"><%= v.make %> <%= v.model %> <span><%= v.trim %></span></h1>
+          <p class="price-lg"><%= cedis(v.price) %></p>
+        </div>
+        <% if (v.status === 'sold') { %>
+          <p class="notice">This vehicle has been sold. We can source a similar one for you.</p>
+          <a class="btn btn-primary btn-block" href="/request-a-vehicle?make=<%= encodeURIComponent(v.make) %>&model=<%= encodeURIComponent(v.model) %>">Find me a similar car</a>
+        <% } else if (v.status === 'reserved') { %>
+          <p class="notice">This vehicle is currently reserved. Enquire to be told if it becomes available again.</p>
+        <% } %>
+        <div class="side-actions">
+          <a class="btn btn-wa btn-block" href="/go/whatsapp?v=<%= v.slug %>" rel="nofollow"><%- include('../partials/icon', { name: 'whatsapp' }) %> Enquire on WhatsApp</a>
+          <a class="btn btn-outline btn-block" href="<%= telHref %>"><%- include('../partials/icon', { name: 'phone' }) %> Call <%= s.phone %></a>
+        </div>
+
+        <div id="enquire" class="enquire">
+          <% if (sent) { %>
+            <div class="alert alert-ok" role="status">
+              <strong>Thank you, your <%= sent === 'callback' ? 'call-back request' : 'enquiry' %> has been sent.</strong>
+              <p>A member of the AutoDiaries team will contact you shortly. For a faster response, message us on WhatsApp.</p>
+            </div>
+          <% } %>
+          <% const kind = locals.formKind || 'vehicle'; %>
+          <div class="tabs" role="tablist" data-tabs>
+            <button type="button" role="tab" id="tab-enq" aria-controls="panel-enq" aria-selected="<%= kind === 'vehicle' %>">Send enquiry</button>
+            <button type="button" role="tab" id="tab-cb" aria-controls="panel-cb" aria-selected="<%= kind === 'callback' %>">Request a call back</button>
+          </div>
+          <form id="panel-enq" role="tabpanel" aria-labelledby="tab-enq" method="post" action="/inventory/<%= v.slug %>/enquire#enquire" <%= kind === 'vehicle' ? '' : 'hidden' %> novalidate>
+            <%- include('../partials/form-hidden') %>
+            <input type="hidden" name="kind" value="vehicle">
+            <% const fe = kind === 'vehicle' ? errors : {}, ff = kind === 'vehicle' ? form : {}; %>
+            <%- include('../partials/field', { prefix: 'enq', name: 'name', label: 'Full name', required: true, errors: fe, form: ff, attrs: 'autocomplete="name"' }) %>
+            <%- include('../partials/field', { prefix: 'enq', name: 'phone', label: 'Phone number', type: 'tel', required: true, errors: fe, form: ff, attrs: 'autocomplete="tel"', placeholder: '+233 ...' }) %>
+            <%- include('../partials/field', { prefix: 'enq', name: 'email', label: 'Email', type: 'email', errors: fe, form: ff, attrs: 'autocomplete="email"' }) %>
+            <%- include('../partials/field', { prefix: 'enq', name: 'message', label: 'Message', type: 'textarea', rows: 3, errors: fe, form: ff.message ? ff : { message: `Hi, I'm interested in the ${v.title}. Is it still available?` } }) %>
+            <button class="btn btn-primary btn-block" type="submit">Send enquiry</button>
+          </form>
+          <form id="panel-cb" role="tabpanel" aria-labelledby="tab-cb" method="post" action="/inventory/<%= v.slug %>/enquire#enquire" <%= kind === 'callback' ? '' : 'hidden' %> novalidate>
+            <%- include('../partials/form-hidden') %>
+            <input type="hidden" name="kind" value="callback">
+            <% const ce = kind === 'callback' ? errors : {}, cf = kind === 'callback' ? form : {}; %>
+            <%- include('../partials/field', { prefix: 'cb', name: 'name', label: 'Full name', required: true, errors: ce, form: cf, attrs: 'autocomplete="name"' }) %>
+            <%- include('../partials/field', { prefix: 'cb', name: 'phone', label: 'Phone number', type: 'tel', required: true, errors: ce, form: cf, attrs: 'autocomplete="tel"', placeholder: '+233 ...' }) %>
+            <%- include('../partials/field', { prefix: 'cb', name: 'message', label: 'Best time to call', errors: ce, form: cf, placeholder: 'e.g. Weekdays after 4pm' }) %>
+            <button class="btn btn-primary btn-block" type="submit">Request a call back</button>
+          </form>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<% if (similar.length) { %>
+<section class="section section-soft">
+  <div class="wrap">
+    <div class="section-head"><div><p class="eyebrow">You may also like</p><h2>Similar vehicles</h2></div><a class="link-arrow" href="/inventory">All inventory <%- include('../partials/icon', { name: 'arrow' }) %></a></div>
+    <div class="vgrid"><% similar.forEach(sv => { %><%- include('../partials/vehicle-card', { v: sv }) %><% }) %></div>
+  </div>
+</section>
+<% } %>
+<%- include('../partials/foot') %>

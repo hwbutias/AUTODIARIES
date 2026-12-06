@@ -1,0 +1,32 @@
+<%- include('partials/head', { actions: `<a class="btn" href="/admin/enquiries.csv?${new URLSearchParams(Object.entries(f).filter(([, x]) => x)).toString()}">Export CSV</a>` }) %>
+<form class="toolbar" method="get">
+  <input type="search" name="q" value="<%= f.q %>" placeholder="Search name, phone, email, vehicle" aria-label="Search enquiries">
+  <select name="type" aria-label="Type">
+    <option value="">All types</option>
+    <option value="leads" <%= f.type === 'leads' ? 'selected' : '' %>>All customer enquiries</option>
+    <option value="requests" <%= f.type === 'requests' ? 'selected' : '' %>>All sourcing &amp; import requests</option>
+    <% Object.entries(OPTIONS.enquiryTypes).forEach(([k, l]) => { %><option value="<%= k %>" <%= f.type === k ? 'selected' : '' %>><%= l %></option><% }) %>
+  </select>
+  <select name="status" aria-label="Status"><option value="">All statuses</option><% OPTIONS.enquiryStatuses.forEach(st => { %><option value="<%= st %>" <%= f.status === st ? 'selected' : '' %>><%= statusLabel(st) %></option><% }) %></select>
+  <button class="btn" type="submit">Filter</button>
+  <% if (f.q || f.type || f.status) { %><a href="/admin/enquiries">Clear</a><% } %>
+</form>
+<div class="card flush">
+  <table class="tbl">
+    <thead><tr><th>Customer</th><th>Contact</th><th>Type</th><th>About</th><th>Status</th><th>Received</th></tr></thead>
+    <tbody>
+      <% list.forEach(e => { %>
+        <tr class="<%= e.status === 'new' ? 'is-new' : '' %>">
+          <td><a href="/admin/enquiries/<%= e.id %>"><strong><%= e.name %></strong></a></td>
+          <td><% if (e.phone) { %><a href="tel:<%= e.phone.replace(/[^+0-9]/g, '') %>"><%= e.phone %></a><br><% } %><% if (e.email) { %><small><a href="mailto:<%= e.email %>"><%= e.email %></a></small><% } %></td>
+          <td><%= OPTIONS.enquiryTypes[e.type] %></td>
+          <td><small><%= e.vehicle_label || [e.pref_make, e.pref_model].join(' ').trim() || e.subject || '—' %><%= e.budget ? ' · GH₵ ' + e.budget : '' %></small></td>
+          <td><span class="st st-<%= e.status %>"><%= statusLabel(e.status) %></span></td>
+          <td><small><%= fmtDate(e.created_at) %></small></td>
+        </tr>
+      <% }) %>
+      <% if (!list.length) { %><tr><td colspan="6" class="empty">No enquiries match.</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+<%- include('partials/foot') %>

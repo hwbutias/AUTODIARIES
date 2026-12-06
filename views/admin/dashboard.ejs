@@ -1,0 +1,68 @@
+<%- include('partials/head', { actions: `<div class="seg">${[7,30,90].map(d => `<a href="/admin?days=${d}" ${stats.days === d ? 'aria-current="true"' : ''}>${d} days</a>`).join('')}</div>` }) %>
+<section class="tiles">
+  <div class="tile"><span>Website visitors</span><strong><%= num(stats.visitors) %></strong><small><%= num(stats.views) %> page views</small></div>
+  <div class="tile"><span>Enquiries</span><strong><%= num(stats.enquiries) %></strong><small>Vehicle, call-back &amp; contact</small></div>
+  <div class="tile"><span>Sourcing &amp; import requests</span><strong><%= num(stats.sourcing) %></strong><small>Request a Vehicle form</small></div>
+  <div class="tile"><span>WhatsApp clicks</span><strong><%= num(stats.whatsapp) %></strong><small>Taps on WhatsApp buttons</small></div>
+  <div class="tile"><span>Visitor → lead rate</span><strong><%= stats.visitorConversion.toFixed(1) %>%</strong><small><%= stats.leads %> leads from <%= stats.visitors %> visitors</small></div>
+  <div class="tile"><span>Lead → sale conversion</span><strong><%= stats.leadConversion.toFixed(1) %>%</strong><small><%= stats.converted %> marked “converted”</small></div>
+</section>
+
+<% const chart = (key, label) => { const max = Math.max(1, ...stats.daily.map(d => d[key])); return { max, label }; }; %>
+<section class="grid-2">
+  <% [['visitors', 'Daily visitors'], ['leads', 'Daily enquiries & requests']].forEach(([key, label]) => { const c = chart(key, label); %>
+    <div class="card">
+      <div class="card-head"><h2><%= label %></h2><span class="muted">Last <%= stats.days %> days · peak <%= c.max %></span></div>
+      <div class="chart" role="img" aria-label="<%= label %> over the last <%= stats.days %> days, peak <%= c.max %>">
+        <div class="chart-y"><span><%= c.max %></span><span>0</span></div>
+        <div class="chart-bars">
+          <% stats.daily.forEach(d => { %>
+            <div class="bar-slot" tabindex="0" data-tip="<%= new Date(d.day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) %>: <%= d[key] %>">
+              <div class="bar" style="height: <%= (d[key] / c.max * 100).toFixed(1) %>%"></div>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+      <div class="chart-x"><span><%= new Date(stats.daily[0].day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) %></span><span>Today</span></div>
+      <details class="table-view"><summary>Show as table</summary>
+        <table class="tbl compact"><thead><tr><th>Date</th><th class="num"><%= key === 'visitors' ? 'Visitors' : 'Leads' %></th></tr></thead>
+        <tbody><% stats.daily.slice().reverse().forEach(d => { %><tr><td><%= d.day %></td><td class="num"><%= d[key] %></td></tr><% }) %></tbody></table>
+      </details>
+    </div>
+  <% }) %>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <div class="card-head"><h2>Most viewed vehicles</h2><a href="/admin/vehicles">All vehicles</a></div>
+    <table class="tbl">
+      <thead><tr><th>Vehicle</th><th>Status</th><th class="num">Views (<%= stats.days %>d)</th><th class="num">All time</th></tr></thead>
+      <tbody>
+        <% stats.topVehicles.forEach(v => { %>
+          <tr><td><a href="/admin/vehicles/<%= v.id %>/edit"><%= vehicleTitle(v) %></a></td><td><span class="st st-<%= v.status %>"><%= statusLabel(v.status) %></span></td><td class="num"><%= v.period_views %></td><td class="num"><%= v.total_views %></td></tr>
+        <% }) %>
+        <% if (!stats.topVehicles.length) { %><tr><td colspan="4" class="muted">No vehicles yet.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Recent enquiries</h2><a href="/admin/enquiries">All enquiries</a></div>
+    <table class="tbl">
+      <thead><tr><th>Customer</th><th>Type</th><th>Status</th><th>Received</th></tr></thead>
+      <tbody>
+        <% recent.forEach(e => { %>
+          <tr class="<%= e.status === 'new' ? 'is-new' : '' %>"><td><a href="/admin/enquiries/<%= e.id %>"><%= e.name %></a><br><small class="muted"><%= e.vehicle_label || [e.pref_make, e.pref_model].join(' ').trim() || e.subject %></small></td><td><%= OPTIONS.enquiryTypes[e.type] %></td><td><span class="st st-<%= e.status %>"><%= statusLabel(e.status) %></span></td><td><small><%= fmtDate(e.created_at) %></small></td></tr>
+        <% }) %>
+        <% if (!recent.length) { %><tr><td colspan="4" class="muted">No enquiries yet.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="tiles tiles-sm">
+  <div class="tile"><span>Available</span><strong><%= stock.available || 0 %></strong></div>
+  <div class="tile"><span>Reserved</span><strong><%= stock.reserved || 0 %></strong></div>
+  <div class="tile"><span>Sold</span><strong><%= stock.sold || 0 %></strong></div>
+  <div class="tile"><span>Total listings</span><strong><%= stock.total || 0 %></strong></div>
+</section>
+<%- include('partials/foot') %>

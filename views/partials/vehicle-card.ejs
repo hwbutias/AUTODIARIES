@@ -1,0 +1,24 @@
+<article class="vcard">
+  <a class="vcard-media" href="/inventory/<%= v.slug %>" tabindex="-1" aria-hidden="true">
+    <% if (v.cover) { %>
+      <img src="<%= v.cover.sm %>" alt="" loading="lazy" decoding="async" width="640" height="427">
+    <% } else { %>
+      <%- include('car-placeholder', { body: v.body_type }) %>
+    <% } %>
+    <span class="badge badge-<%= v.status %>"><%= statusLabel(v.status) %></span>
+    <% if (v.images && v.images.length > 1) { %><span class="vcard-count"><%= v.images.length %> photos</span><% } %>
+  </a>
+  <div class="vcard-body">
+    <p class="vcard-eyebrow"><%= v.year %> · <%= v.condition %></p>
+    <h3 class="vcard-title"><a href="/inventory/<%= v.slug %>"><%= v.make %> <%= v.model %><% if (v.trim) { %> <span><%= v.trim %></span><% } %></a></h3>
+    <ul class="vcard-specs">
+      <li><%- include('icon', { name: 'gauge' }) %><%= v.mileage != null ? (v.mileage === 0 ? 'New' : num(v.mileage) + ' ' + v.mileage_unit) : '—' %></li>
+      <li><%- include('icon', { name: 'gear' }) %><%= v.transmission %></li>
+      <li><%- include('icon', { name: 'fuel' }) %><%= v.fuel %></li>
+    </ul>
+    <div class="vcard-foot">
+      <strong class="price"><%= cedis(v.price) %></strong>
+      <a class="link-arrow" href="/inventory/<%= v.slug %>" aria-label="View details of the <%= v.title %>">Details <%- include('icon', { name: 'arrow' }) %></a>
+    </div>
+  </div>
+</article>
