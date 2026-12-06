@@ -1,6 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
+  "regions": [
+    "dub1"
+  ],
   "outputDirectory": "public",
   "functions": {
     "api/index.js": {
