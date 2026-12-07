@@ -174,3 +174,14 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
 .preview figure.up figcaption { font-size: .75rem; padding: .35rem .5rem; color: var(--muted); }
 .preview figure.up.ok figcaption { color: var(--ok); font-weight: 700; }
 .preview figure.up.err figcaption { color: var(--err); font-weight: 700; }
+
+/* Log out (always visible in the top bar) */
+.logout-form { margin: 0; }
+.btn-logout { color: var(--err); border-color: #f0c4bf; }
+.btn-logout:hover { background: #fdecea; border-color: var(--err); }
+@media (max-width: 900px) {
+  .topbar-actions:empty { display: none; }
+  .topbar-actions .btn { padding: .45rem .7rem; font-size: .82rem; }
+  .btn-logout { padding: .45rem .6rem; }
+}
+@media (max-width: 520px) { .btn-logout span { display: none; } .topbar h1 { font-size: .95rem; } .topbar { gap: .5rem; } }

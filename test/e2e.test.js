@@ -210,6 +210,15 @@ test('admin can manage enquiries, content, testimonials and export CSV', async (
   assert.match(await (await client().req('/')).text(), /Great service!/);
 });
 
+test('admin can log out from the top bar', async () => {
+  const c = await adminClient();
+  const html = await (await c.req('/admin/vehicles')).text();
+  assert.match(html, /class="logout-form"/);
+  const r = await c.post('/admin/logout', {}, '/admin/vehicles');
+  assert.equal(r.headers.get('location'), '/admin/login');
+  assert.equal((await c.req('/admin/vehicles')).headers.get('location'), '/admin/login');
+});
+
 test('output is escaped (no stored XSS)', async () => {
   const c = client();
   await c.post('/contact', { name: '<script>alert(1)</script>', email: 'x@example.com', message: '<img src=x onerror=alert(1)>' });
